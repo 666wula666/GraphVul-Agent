@@ -1,0 +1,32 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for reentrancy attacks due to the use of 'send' to transfer Ether before updating the state variables. An attacker could exploit this by recursively calling the 'join' function."
+      },
+      {
+        "violation_type": "Bad Randomness",
+        "severity": "High",
+        "description": "The random number generation relies on block properties (blockhash and block number), which can be manipulated by miners, leading to predictable outcomes."
+      },
+      {
+        "violation_type": "Integer Overflow/Underflow",
+        "severity": "Medium",
+        "description": "The contract does not use SafeMath for arithmetic operations, which can lead to integer overflow or underflow vulnerabilities, especially in calculations involving balance and payouts."
+      },
+      {
+        "violation_type": "Gas Limit and Loops",
+        "severity": "Medium",
+        "description": "The use of dynamic arrays (unpaidEntries) can lead to gas limit issues if the number of entries grows large, potentially causing transactions to fail."
+      },
+      {
+        "violation_type": "Improper Access Control",
+        "severity": "Medium",
+        "description": "The 'changeFee' function allows the owner to set the fee to any value, including values greater than 5, which violates the intended restriction."
+      }
+    ]
+  }
+}

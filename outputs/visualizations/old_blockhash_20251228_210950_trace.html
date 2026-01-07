@@ -1,0 +1,168 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 0, "label": "Node 0\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 0\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: lockInGuess\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa41: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c require(bool)(guesses[msg.sender].block == 0)\uff0c\u8868\u793a\u5bf9\u7528\u6237\u7684\u731c\u6d4b\u8fdb\u884c\u9a8c\u8bc1\uff0c\u786e\u4fdd\u8be5\u7528\u6237\u5c1a\u672a\u8fdb\u884c\u8fc7\u731c\u6d4b\u3002\n2. Canon"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 1, "label": "Node 1\nrequire(bool)(guesses[msg.sender].block ...", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 1\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: lockInGuess\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: require(bool)(guesses[msg.sender].block == 0)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa42: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u68c0\u67e5\u7528\u6237\u7684guesses\u72b6\u6001\uff0c\u786e\u4fdd\u8be5\u7528\u6237\u7684\u533a\u5757\u5b57\u6bb5\u4e3a0\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u88ab\u6807\u8bb0\u4e3aUNKNOWN\uff0c\u53ef\u80fd\u8868\u793a\u8be5\u7ed3\u6784\u672a\u88ab\u8bc6\u522b\u3002"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 2, "label": "Node 2\nrequire(bool)(msg.value == 1000000000000...", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 2\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: lockInGuess\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: require(bool)(msg.value == 1000000000000000000)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa43: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4e86\u4e00\u4e2arequire\u8bed\u53e5\uff0c\u68c0\u67e5msg.value\u662f\u5426\u7b49\u4e8e1 ether\uff081000000000000000000 wei\uff09\u3002\n2. Canonical View: \u7ed3"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 3, "label": "Node 3\nguesses[msg.sender].guess = hash", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 3\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: lockInGuess\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: guesses[msg.sender].guess = hash\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa44: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u8868\u793a\u5c06\u7528\u6237\u7684\u731c\u6d4b\u5b58\u50a8\u5728guesses\u6620\u5c04\u4e2d, \u8fd9\u662f\u4e00\u4e2a\u666e\u901a\u7684\u72b6\u6001\u53d8\u66f4\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN, \u6682\u65f6\u65e0\u6cd5\u5224\u65ad\u5176\u5177\u4f53\u5f71\u54cd\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa46: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u64cd\u4f5c\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u503c\u8d4b\u503c\u7ed9\u72b6\u6001\u53d8\u91cfguesses[msg.sender].guess\uff0c\u8fd9\u4e2a\u64cd\u4f5c\u770b\u4f3c\u662f\u4e00\u4e2a\u666e\u901a\u7684\u72b6\u6001\u53d8\u66f4\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa48: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u503c(hash)\u4fdd\u5b58\u5230\u5176\u5bf9\u5e94\u7684guesses\u6620\u5c04\u4e2d\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3a\u72b6\u6001\u53d8\u91cf\u5199\u5165\uff0c\u4f46IR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u56e0\u6b64\u4e0d\u786e\u5b9a\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa410: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u7684\u662f\u5bf9\u7528\u6237\u731c\u6d4b\u7684\u72b6\u6001\u66f4\u65b0\uff0c\u5c06\u7528\u6237\u7684\u731c\u6d4b\u5b58\u5165guesses\u6620\u5c04\u4e2d\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u5f53\u524d\u8282\u70b9\u7684\u62d3\u6251\u7ed3\u6784\u672a\u88ab\u660e\u786e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa412: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u64cd\u4f5c\u4e3a guesses[msg.sender].guess = hash\uff0c\u610f\u56fe\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u503c\u8bbe\u7f6e\u4e3a\u4e00\u4e2a\u54c8\u5e0c\u503c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aSTA\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa414: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b(hash)\u5b58\u50a8\u5728guesses\u6620\u5c04\u4e2d,\u4e0e\u7528\u6237\u5730\u5740(msg.sender)\u76f8\u5173\u8054\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u6807\u8bb0\u4e3a\u72b6\u6001"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 4, "label": "Node 4\nguesses[msg.sender].block = block.number...", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 4\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: lockInGuess\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: guesses[msg.sender].block = block.number + 1\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa45: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u4e3a\u66f4\u65b0\u7528\u6237\u7684\u5b58\u50a8\u72b6\u6001\uff0c\u8bbe\u7f6e\u7528\u6237\u7684\u731c\u6d4b\u533a\u5757\u4e3a\u5f53\u524d\u533a\u5757\u53f7\u52a01\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3a\u72b6\u6001\u53d8\u91cf\u66f4\u65b0\uff0c\u4f46\u5177\u4f53\u7684\u62d3\u6251\u7ed3\u6784\u672a\u77e5\u3002\n3. \u7b26\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa47: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u64cd\u4f5c\u4e3a guesses[msg.sender].block = block.number + 1\uff0c\u610f\u56fe\u662f\u8bb0\u5f55\u7528\u6237\u7684\u533a\u5757\u4fe1\u606f\u3002\n2. Canonical View: \u003cbr\u003e\u003cbr\u003e\u6b65\u9aa49: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u533a\u5757\u66f4\u65b0\u4e3a\u5f53\u524d\u533a\u5757\u53f7\u52a0\u4e00\uff0c\u8868\u793a\u7528\u6237\u5c06\u5176\u731c\u6d4b\u9501\u5b9a\u5728\u4e0b\u4e00\u4e2a\u533a\u5757\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u672a\u660e\u786e\u8868\u660e\u5176\u5177\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa411: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u5757\u7f16\u53f7\u8bbe\u7f6e\u4e3a\u5f53\u524d\u533a\u5757\u53f7\u52a01\uff0c\u8868\u660e\u8fd9\u662f\u4e00\u4e2a\u72b6\u6001\u53d8\u66f4\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u5176\u62d3\u6251\u7ed3\u6784\u672a\u660e\u786e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa413: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u533a\u5757\u7f16\u53f7\u66f4\u65b0\u4e3a\u5f53\u524d\u533a\u5757\u53f7\u52a01\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3a\u72b6\u6001\u53d8\u91cf\u66f4\u65b0\uff0c\u4f46\u6807\u8bb0\u4e3aUNKNOWN\uff0c\u8868\u793a\u53ef\u80fd\u5b58\u5728\u4e0d\u660e\u786e\u7684\u98ce\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa415: Jump_to_Function (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u533a\u5757\u7f16\u53f7\uff08guesses[msg.sender].block\uff09\u66f4\u65b0\u4e3a\u5f53\u524d\u533a\u5757\u53f7\u52a01\uff0c\u5c5e\u4e8e\u666e\u901a\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 5, "label": "Node 5\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 5\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa416: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u4e3asettle\u51fd\u6570\u7684\u5165\u53e3, \u5176\u8bed\u4e49\u4e3a\u666e\u901a\u64cd\u4f5c\uff0c\u6ca1\u6709\u5177\u4f53\u7684\u4e1a\u52a1\u903b\u8f91\u8868\u660e\u5b58\u5728\u5b89\u5168\u98ce\u9669\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u672a\u63d0\u4f9b\u5177\u4f53\u7684\u62d3\u6251"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 6, "label": "Node 6\nrequire(bool)(block.number \u003e guesses[msg...", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 6\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: require(bool)(block.number \u003e guesses[msg.sender].block)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa417: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u8981\u6c42\u533a\u5757\u53f7\u5fc5\u987b\u5927\u4e8e\u7528\u6237\u731c\u6d4b\u7684\u533a\u5757\u53f7\uff0c\u76ee\u7684\u662f\u4e3a\u4e86\u786e\u4fdd\u968f\u673a\u6027\uff0c\u4f46\u4f7f\u7528\u533a\u5757\u53f7\u4f5c\u4e3a\u968f\u673a\u6570\u6765\u6e90\u5b58\u5728\u98ce\u9669\u3002\n2. Canonical View: \u867d\u7136\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 7, "label": "Node 7\nanswer = blockhash(uint256)(guesses[msg....", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 7\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.VARIABLE\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: answer = blockhash(uint256)(guesses[msg.sender].block)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa418: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u4e2d\u8bfb\u53d6\u4e86guesses[msg.sender].block\u5e76\u5c06\u5176\u4f5c\u4e3a\u53c2\u6570\u4f20\u9012\u7ed9blockhash\uff0c\u8fd9\u8868\u660e\u5728\u751f\u6210\u968f\u673a\u6570\u65f6\u4f9d\u8d56\u4e86\u533a\u5757\u54c8\u5e0c\u3002\n2. Canonical Vie"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 8, "label": "Node 8\nguesses[msg.sender].block = 0", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 8\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: guesses[msg.sender].block = 0\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa419: Move_Backward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View\u89c2\u5bdf: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5c06\u7528\u6237\u7684\u731c\u6d4b\u4e2d\u7684\u533a\u5757\u9ad8\u5ea6\u91cd\u7f6e\u4e3a0\uff0c\u6d89\u53ca\u72b6\u6001\u53d8\u66f4\u3002\n2. Canonical View\u5206\u6790: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u4e14\u5b58\u5728\u72b6\u6001\u53d8\u66f4\u64cd\u4f5c\uff0c"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 9, "label": "Node 9\nguesses[msg.sender].guess == answer", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 9\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.IF\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: guesses[msg.sender].guess == answer\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa420: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u68c0\u67e5\u7528\u6237\u7684\u731c\u6d4b\u662f\u5426\u7b49\u4e8e\u7b54\u6848\uff0c\u8fd9\u662f\u4e00\u4e2a\u666e\u901a\u7684\u6761\u4ef6\u5224\u65ad\u3002\n2. Canonical View: \u62d3\u6251\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u4e0d\u660e\u786e\uff0c\u4f46\u6d89"}, {"color": "#ff6b6b", "font": {"color": "#000000"}, "id": 10, "label": "Node 10\nmsg.sender.transfer(2000000000000000000)", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 10\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: msg.sender.transfer(2000000000000000000)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa421: VERDICT (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u7684\u662fmsg.sender.transfer(2000000000000000000)\uff0c\u8fd9\u662f\u4e00\u4e2a\u4ee5\u592a\u5e01\u8f6c\u8d26\u7684\u64cd\u4f5c\u3002\n2. Canonical View: \u8be5\u64cd\u4f5c\u88ab"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 11, "label": "Node 11\n", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 11\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: settle\u003cbr\u003e\u7c7b\u578b: NodeType.ENDIF\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: "}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 0, "title": "CFG", "to": 1}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 1, "title": "CFG", "to": 2}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 1, "title": "CFG", "to": 0}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 2, "title": "CFG", "to": 3}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 2, "title": "CFG", "to": 1}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 3, "title": "CFG", "to": 4}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 3, "title": "DFG\nguesses", "to": 4}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 3, "title": "CFG", "to": 2}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 3, "title": "DFG\nguesses", "to": 1}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 4, "title": "CFG", "to": 3}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 4, "title": "DFG\nguesses", "to": 3}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 4, "title": "DFG\nguesses", "to": 1}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 5, "title": "CFG", "to": 6}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 6, "title": "CFG", "to": 7}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 6, "title": "CFG", "to": 5}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 7, "title": "CFG", "to": 8}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 7, "title": "CFG", "to": 6}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 7, "title": "DFG\nanswer", "to": 9}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 8, "title": "CFG", "to": 9}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 8, "title": "DFG\nguesses", "to": 9}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 8, "title": "CFG", "to": 7}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 8, "title": "DFG\nguesses", "to": 7}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 8, "title": "DFG\nguesses", "to": 6}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 9, "title": "CFG", "to": 10}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 9, "title": "CFG", "to": 11}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 9, "title": "CFG", "to": 8}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 10, "title": "CFG", "to": 11}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 10, "title": "CFG", "to": 9}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 11, "title": "CFG", "to": 10}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 11, "title": "CFG", "to": 9}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"enabled": true, "barnesHut": {"gravitationalConstant": -8000, "centralGravity": 0.3, "springLength": 95, "springConstant": 0.04}}, "nodes": {"font": {"size": 12}}, "edges": {"arrows": {"to": {"enabled": true}}, "smooth": {"type": "continuous"}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <div style="position: fixed; top: 10px; right: 10px; background: white; 
+                    padding: 15px; border: 2px solid #333; border-radius: 5px; 
+                    font-family: Arial; z-index: 1000;">
+            <h3 style="margin-top: 0;">推理轨迹图例</h3>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #4ecdc4; border-radius: 50%;"></span>
+                已访问节点
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #ff6b6b; border-radius: 50%;"></span>
+                关键操作节点
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #e0e0e0; border-radius: 50%;"></span>
+                未访问节点
+            </div>
+            <hr>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 30px; height: 2px; 
+                             background: #95a5a6;"></span>
+                CFG边
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 30px; height: 2px; 
+                             background: #3498db; border-top: 2px dashed #3498db;"></span>
+                DFG边
+            </div>
+            <hr>
+            <div style="margin-top: 10px; padding: 10px; 
+                        background: #ffebee; 
+                        border-radius: 3px;">
+                <strong>审计结果:</strong><br>
+                ⚠️ 发现漏洞<br>
+                类型: ACCESS_CONTROL_MISSING<br>
+                严重程度: CRITICAL
+            </div>
+        </div>
+        </body>
+</html>

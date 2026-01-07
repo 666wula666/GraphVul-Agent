@@ -1,0 +1,27 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The WithdrawToHolder function allows an external call to an address that can re-enter the contract before the state is updated, potentially allowing the attacker to withdraw more funds than intended."
+      },
+      {
+        "violation_type": "Ownership Management",
+        "severity": "Medium",
+        "description": "The changeOwner function allows setting a new owner, but the confirmOwner function does not have any checks to ensure that the new owner is confirmed securely, which could lead to unauthorized ownership changes."
+      },
+      {
+        "violation_type": "Use of deprecated Solidity features",
+        "severity": "Low",
+        "description": "The use of 'call' with a hardcoded function signature and the use of 'sha3' is outdated and can lead to issues in newer versions of Solidity. It is recommended to use 'transfer' or 'safeTransfer' methods instead."
+      },
+      {
+        "violation_type": "Gas Limit and Loops",
+        "severity": "Low",
+        "description": "The contract does not handle cases where the number of holders or the amount of Ether sent could exceed gas limits, potentially leading to failed transactions."
+      }
+    ]
+  }
+}

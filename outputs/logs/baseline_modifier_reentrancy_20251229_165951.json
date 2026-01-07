@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The airDrop function can be called recursively through the supportsToken function in the attack contract, allowing an attacker to exploit the reentrancy vulnerability and receive multiple airdrops."
+      }
+    ]
+  }
+}

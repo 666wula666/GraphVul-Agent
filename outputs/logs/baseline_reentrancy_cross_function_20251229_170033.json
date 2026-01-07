@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdrawBalance function allows a user to withdraw their balance and simultaneously call the transfer function, which can lead to reentrancy attacks. An attacker can exploit this by recursively calling withdrawBalance before the user's balance is set to zero, allowing them to withdraw more funds than they are entitled to."
+      }
+    ]
+  }
+}

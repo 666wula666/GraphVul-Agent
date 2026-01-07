@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The Collect function allows for reentrancy attacks because it calls an external contract (LogFile) after transferring Ether to the caller. If the caller is a contract, it can re-enter the Collect function before the balance is updated, potentially allowing it to withdraw more funds than it should."
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The WithdrawToHolder function allows an external call to an address that can re-enter the contract before the state is updated, potentially allowing the attacker to withdraw more funds than intended."
+      },
+      {
+        "violation_type": "Ownership Management",
+        "severity": "Medium",
+        "description": "The changeOwner function allows setting a new owner, but there is no mechanism to confirm the new owner before the ownership is transferred, which could lead to unauthorized access if the new owner is not properly set."
+      },
+      {
+        "violation_type": "Use of deprecated Solidity features",
+        "severity": "Low",
+        "description": "The use of 'call' with a hardcoded function signature and the use of 'sha3' is outdated and can lead to issues in newer versions of Solidity. It is recommended to use 'transfer' or 'safeTransfer' methods instead."
+      }
+    ]
+  }
+}

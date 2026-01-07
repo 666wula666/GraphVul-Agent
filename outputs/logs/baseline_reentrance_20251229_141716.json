@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdraw function allows a malicious contract to call back into the withdraw function before the user's balance is updated, enabling the attacker to withdraw more funds than they are entitled to."
+      }
+    ]
+  }
+}

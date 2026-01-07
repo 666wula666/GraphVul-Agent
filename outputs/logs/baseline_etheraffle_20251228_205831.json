@@ -1,0 +1,37 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The contract uses block properties (block.coinbase, block.difficulty, and block.number) to generate randomness, which can be manipulated by miners, leading to predictable outcomes."
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for reentrancy attacks in functions like buyTickets and getRefund, where external calls to transfer Ether are made before state changes are finalized."
+      },
+      {
+        "violation_type": "Gas Limit and Loops",
+        "severity": "Medium",
+        "description": "The use of loops in functions like getRefund and endRaffle can lead to gas limit issues if the number of tickets increases, potentially causing transactions to fail."
+      },
+      {
+        "violation_type": "Timestamp Dependence",
+        "severity": "Medium",
+        "description": "The contract's logic may be affected by block timestamps, which can be manipulated by miners, especially in functions that rely on block properties for randomness."
+      },
+      {
+        "violation_type": "Improper Access Control",
+        "severity": "Medium",
+        "description": "Functions like togglePause and kill can be called by anyone if they are not properly restricted, allowing unauthorized users to pause the contract or destroy it."
+      },
+      {
+        "violation_type": "Integer Overflow/Underflow",
+        "severity": "Medium",
+        "description": "The contract does not use SafeMath for arithmetic operations, which can lead to integer overflow or underflow vulnerabilities."
+      }
+    ]
+  }
+}

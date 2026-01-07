@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for reentrancy attacks because it calls an external contract (msg.sender) before updating the user's credit balance. An attacker can exploit this by recursively calling withdrawAll() before the credit is set to zero, allowing them to withdraw more funds than they are entitled to."
+      }
+    ]
+  }
+}

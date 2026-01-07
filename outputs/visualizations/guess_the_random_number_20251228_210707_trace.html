@@ -1,0 +1,168 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 0, "label": "Node 0\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 0\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: isComplete\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa41: Move_Forward (\u68c0\u7d22\u52303\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u7684\u4e1a\u52a1\u8bed\u4e49\u4e3a\"\u666e\u901a\u64cd\u4f5c\"\uff0c\u6ca1\u6709\u663e\u793a\u51fa\u4efb\u4f55\u9ad8\u98ce\u9669\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u6b64\u8282\u70b9\u7684\u62d3\u6251\u7ed3\u6784\u4e0d\u660e\u786e\uff0c\u53ef\u80fd\u662f\u56e0\u4e3a\u6ca1\u6709\u5177\u4f53"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 1, "label": "Node 1\naddress(this).balance == 0", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 1\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: isComplete\u003cbr\u003e\u7c7b\u578b: NodeType.RETURN\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: address(this).balance == 0\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa42: Jump_to_Function (\u68c0\u7d22\u52303\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u68c0\u67e5\u5408\u7ea6\u4f59\u989d\u662f\u5426\u4e3a0\uff0c\u8bed\u4e49\u4e0a\u5c5e\u4e8e\u666e\u901a\u64cd\u4f5c\uff0c\u672a\u6d89\u53ca\u654f\u611f\u72b6\u6001\u66f4\u65b0\u6216\u5916\u90e8\u8c03\u7528\u3002\n2. Canonical View: \u5f53\u524d\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u6ca1\u6709\u660e\u663e\u7684\u63a7\u5236\u6d41\u7279\u5f81\uff0c"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 2, "label": "Node 2\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 2\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: guess\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa43: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4e86\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\uff0c\u4f46\u7531\u4e8e\u5176\u4e3a\u8f6c\u8d26\u51fd\u6570\uff0c\u53ef\u80fd\u5305\u542b\u5b89\u5168\u9690\u60a3\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u65e0\u6cd5\u76f4\u63a5\u5206\u6790\u3002\n3. \u7b26\u53f7\u7ea6\u675f\u68c0\u67e5: \u7531\u4e8e\u672a\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa432: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u4e00\u4e2a\u666e\u901a\u7684\u64cd\u4f5c\uff0c\u4f46\u5305\u542b\u4e86\u5bf9\u8f6c\u8d26\u91d1\u989d\u7684\u68c0\u67e5\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u5f53\u524d\u8282\u70b9\u7684IR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u8868\u793a\u53ef\u80fd\u5b58\u5728\u672a\u521d\u59cb\u5316\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa437: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u7684\u4ee3\u7801\u8bed\u4e49\u662f\u8fdb\u884c\u666e\u901a\u64cd\u4f5c\uff0c\u4f46\u7531\u4e8e\u5408\u7ea6\u6574\u4f53\u4e0a\u4e0b\u6587\u5305\u542b\u5173\u952e\u64cd\u4f5c\uff0c\u56e0\u6b64\u9700\u8981\u8fdb\u4e00\u6b65\u68c0\u67e5\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u8868\u793a\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa450: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u4ee3\u7801\u662f\u4e00\u4e2a\u5165\u53e3\u70b9\uff0c\u8868\u793a\u51fd\u6570\u7684\u5f00\u59cb\uff0c\u4f46\u5177\u4f53\u7684\u4e1a\u52a1\u8bed\u4e49\u5e76\u4e0d\u660e\u786e\uff0c\u5c1a\u9700\u8fdb\u4e00\u6b65\u68c0\u67e5\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u65e0\u6cd5\u76f4\u63a5"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 3, "label": "Node 3\nrequire(bool)(msg.value == 1000000000000...", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 3\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: guess\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: require(bool)(msg.value == 1000000000000000000)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa44: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u4e86\u4e00\u4e2arequire\u64cd\u4f5c\uff0c\u68c0\u67e5msg.value\u662f\u5426\u7b49\u4e8e1 Ether\uff081000000000000000000 wei\uff09\uff0c\u8fd9\u5c5e\u4e8e\u5bf9\u8f93\u5165\u503c\u7684\u9a8c\u8bc1\u3002\n2. Cano\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa425: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u662f\u4e00\u4e2a\u72b6\u6001\u68c0\u67e5\uff0c\u786e\u4fddmsg.value\u7b49\u4e8e1 ether (1000000000000000000 wei)\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUN\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa427: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c require(bool)(msg.value == 1000000000000000000) \u8868\u793a\u4e00\u4e2a\u6761\u4ef6\u68c0\u67e5\uff0c\u786e\u4fdd\u4f20\u5165\u7684\u4ee5\u592a\u503c\u7b49\u4e8e1\u4ee5\u592a\u3002\n2. Canoni\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa429: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u68c0\u67e5msg.value\u662f\u5426\u7b49\u4e8e1 ETH (1000000000000000000 wei)\uff0c\u8fd9\u662f\u4e00\u79cd\u5e38\u89c1\u7684\u652f\u4ed8\u6761\u4ef6\u3002\n2. Canonical Vie\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa433: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u662f\u4e00\u4e2arequire\u8bed\u53e5\uff0c\u68c0\u67e5\u53d1\u9001\u7684\u4ee5\u592a\u5e01\u6570\u91cf\u662f\u5426\u7b49\u4e8e1 Ether\uff081000000000000000000 wei\uff09\u3002\n2. Canonical View: \u8be5\u8282\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa438: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u4e00\u4e2arequire\u8bed\u53e5\u6765\u68c0\u67e5msg.value\u662f\u5426\u7b49\u4e8e1 ether (1000000000000000000 Wei)\u3002\u8fd9\u8868\u660e\u8be5\u51fd\u6570\u9650\u5236\u4e86\u53c2\u4e0e\u7ade\u731c\u7684\u91d1\u989d\u3002\n2"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 4, "label": "Node 4\nn == answer", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 4\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: guess\u003cbr\u003e\u7c7b\u578b: NodeType.IF\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: n == answer\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa45: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u5224\u65ad\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57n\u662f\u5426\u7b49\u4e8e\u5408\u7ea6\u4e2d\u7684\u7b54\u6848answer\uff0c\u8fd9\u662f\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u5f53\u524d\u8282\u70b9\u7684\u63a7\u5236\u6d41\u548c\u6570\u636e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa47: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u6bd4\u8f83\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57 n \u662f\u5426\u7b49\u4e8e\u6b63\u786e\u7b54\u6848 answer \u7684\u503c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3a UNKNOWN\uff0c\u8868\u793a\u65e0\u6cd5\u660e\u786e\u5f52\u7c7b\u5f53\u524d\u8282\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa413: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801 n == answer \u8868\u793a\u68c0\u67e5\u731c\u6d4b\u7684\u6570\u5b57\u662f\u5426\u4e0e\u7b54\u6848\u5339\u914d\u3002\u8fd9\u662f\u4e00\u4e2a\u666e\u901a\u7684\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u5f53\u524d\u8282\u70b9\u7684\u5177\u4f53\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa417: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u68c0\u67e5\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57 n \u662f\u5426\u7b49\u4e8e\u7b54\u6848 answer\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3a UNKNOWN\uff0c\u8868\u660e\u6211\u4eec\u5728\u6b64\u5904\u6ca1\u6709\u660e\u786e\u7684\u7ed3\u6784\u7c7b\u578b\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa419: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u5224\u65ad\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57n\u662f\u5426\u7b49\u4e8e\u9884\u8bbe\u7684\u7b54\u6848answer\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u660e\u8fd9\u4e2a\u8282\u70b9\u7684\u8bed\u4e49\u548c\u7ed3\u6784\u65e0\u6cd5\u660e\u786e\u5206\u7c7b\u3002\n3. \u003cbr\u003e\u003cbr\u003e\u6b65\u9aa422: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u6bd4\u8f83\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57 n \u4e0e\u5408\u7ea6\u4e2d\u7684\u7b54\u6848 answer\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u8868\u793a\u8be5\u90e8\u5206\u4ee3\u7801\u7684\u903b\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa424: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u68c0\u67e5\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57 n \u662f\u5426\u4e0e\u7b54\u6848 answer \u76f8\u7b49\uff0c\u8fd9\u662f\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\u3002\n2. Canonical View: \u89c4\u8303\u5316\u4ee3\u7801\u663e\u793a\u4e3a LOCAL_VAR_\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa426: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5224\u65ad\u7528\u6237\u8f93\u5165\u7684\u6570\u5b57n\u662f\u5426\u7b49\u4e8e\u7b54\u6848answer\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u660e\u8be5\u8282\u70b9\u7684\u5177\u4f53\u529f\u80fd\u5c1a\u4e0d\u660e\u786e\uff0c\u4f46\u6d89\u53ca\u5230\u7684\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa428: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u68c0\u67e5\u8f6c\u8d26\u6761\u4ef6 n == answer\uff0c\u8868\u793a\u7528\u6237\u63d0\u4ea4\u7684\u7b54\u6848\u4e0e\u6b63\u786e\u7b54\u6848\u8fdb\u884c\u6bd4\u8f83\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u660e\u5f53\u524d\u8282\u70b9\u7684\u5177\u4f53\u64cd\u4f5c\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa430: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u68c0\u67e5\u7528\u6237\u63d0\u4f9b\u7684\u6570\u5b57\u662f\u5426\u7b49\u4e8e\u7b54\u6848\uff0c\u5373\u8fdb\u884c\u6761\u4ef6\u5224\u65ad\u3002\n2. Canonical View: \u8be5\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u65e0\u6cd5\u786e\u5b9a\u5176\u5177\u4f53\u7684\u62d3\u6251\u7ed3\u6784\u3002\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa434: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801 n == answer \u8868\u793a\u8fdb\u884c\u4e86\u4e00\u6b21\u666e\u901a\u7684\u6bd4\u8f83\u64cd\u4f5c\uff0c\u5224\u65ad\u7528\u6237\u63d0\u4ea4\u7684\u6570\u5b57\u662f\u5426\u7b49\u4e8e\u6b63\u786e\u7b54\u6848\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u793a\u5f53\u524d\u8282\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa439: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u662f n == answer\uff0c\u8868\u793a\u8fdb\u884c\u4e00\u4e2a\u666e\u901a\u7684\u6761\u4ef6\u5224\u65ad\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u65e0\u6cd5\u660e\u786e\u6307\u793a\u5f53\u524d\u64cd\u4f5c\u7684\u7c7b\u578b\u3002\n3. \u7b26\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa441: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u6bd4\u8f83\u7528\u6237\u8f93\u5165\u7684\u503c n \u662f\u5426\u7b49\u4e8e\u6b63\u786e\u7b54\u6848 answer\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3a UNKNOWN\uff0c\u672a\u80fd\u660e\u786e\u8bc6\u522b\u51fa\u7279\u5b9a\u7684 IR \u6a21\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa443: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801 n == answer \u8868\u793a\u68c0\u67e5\u7528\u6237\u8f93\u5165\u7684\u731c\u6d4b\u662f\u5426\u7b49\u4e8e\u7b54\u6848\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u65e0\u6cd5\u786e\u5b9a\u5177\u4f53\u7684\u62d3\u6251\u7ed3\u6784\uff0c\u4f46\u5f53\u524d\u8282\u70b9\u4e3a\u6761\u4ef6\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa445: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801 n == answer \u53ea\u662f\u4e00\u4e2a\u666e\u901a\u7684\u6761\u4ef6\u5224\u65ad\u64cd\u4f5c\uff0c\u6ca1\u6709\u76f4\u63a5\u7684\u4e1a\u52a1\u903b\u8f91\u98ce\u9669\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u672a\u77e5\uff0cIR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u65e0\u6cd5\u4ece\u62d3\u6251\u7ed3\u6784\u4e2d\u76f4"}, {"color": "#ff6b6b", "font": {"color": "#000000"}, "id": 5, "label": "Node 5\nmsg.sender.transfer(2000000000000000000)", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 5\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: guess\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: msg.sender.transfer(2000000000000000000)\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa46: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26 msg.sender.transfer(2000000000000000000)\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u672a\u5177\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa48: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c msg.sender.transfer(2000000000000000000) \u662f\u4e00\u4e2a\u4ee5\u592a\u5e01\u8f6c\u8d26\u64cd\u4f5c\u3002\n2. Canonical View: \u8be5\u64cd\u4f5c\u7684\u7ed3\u6784\u7c7b\u578b\u4e3a\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa410: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u7ed9msg.sender\uff0c\u8868\u793a\u7528\u6237\u5c1d\u8bd5\u83b7\u53d6\u5956\u52b1\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3aEMPTY\uff0c\u672a\u660e\u786e\u6807\u8bc6\u4e3a\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa412: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u8f6c\u8d26\u64cd\u4f5c msg.sender.transfer(2000000000000000000)\uff0c\u610f\u56fe\u662f\u5c06\u4ee5\u592a\u5e01\u8f6c\u8d26\u7ed9\u8c03\u7528\u8005\u3002\n2. Canonical View: \u7ed3\u6784\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa414: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u7684\u662f\u4ee5\u592a\u5e01\u8f6c\u8d26\u64cd\u4f5c\uff0c\u8868\u793a\u5bf9msg.sender\u8d26\u6237\u7684\u8f6c\u8d26\u3002\n2. Canonical View: \u8be5\u64cd\u4f5c\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u672a\u660e\u786e\u6807\u8bc6\u5916\u90e8\u8c03\u7528\u6216\u72b6\u6001\u66f4\u65b0\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa416: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c msg.sender.transfer(2000000000000000000) \u662f\u4e00\u6b21\u4ee5\u592a\u5e01\u7684\u8f6c\u8d26\u64cd\u4f5c\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa418: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u7ed9msg.sender\uff0c\u8bed\u4e49\u4e0a\u662f\u8fdb\u884c\u652f\u4ed8\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u65e0\u6cd5\u786e\u5b9a\u5176\u5177\u4f53\u7684\u62d3\u6251\u6a21\u5f0f\u3002\n3. \u7b26\u53f7\u7ea6\u675f\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa421: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u662f\u5c062000000000000000000 wei\u8f6c\u8d26\u7ed9msg.sender\uff0c\u8fd9\u662f\u4e00\u79cd\u4ee5\u592a\u5e01\u8f6c\u8d26\u7684\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNO\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa423: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u64cd\u4f5c msg.sender.transfer(2000000000000000000)\uff0c\u8868\u793a\u5c06\u91d1\u989d\u8f6c\u8d26\u7ed9\u8c03\u7528\u8005\u3002\n2. Canonical View: \u6b64\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa436: Jump_to_Function (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u7ed9msg.sender\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u672a\u660e\u786e\u6807\u8bc6\u51fa\u7c7b\u578b\u3002\n3. \u7b26\u53f7\u7ea6\u675f\u68c0\u67e5: \u68c0\u67e5\u662f\u5426\u5b58\u5728EXTER\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa440: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u64cd\u4f5c msg.sender.transfer(2000000000000000000)\uff0c\u8868\u793a\u5c062 ETH\u8f6c\u8d26\u7ed9\u8c03\u7528\u8005\u3002\n2. Canonical View\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa442: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u4e86\u4ee5\u592a\u5e01\u7684\u8f6c\u8d26\u64cd\u4f5c `msg.sender.transfer(2000000000000000000)`\uff0c\u8fd9\u662f\u4e00\u4e2a\u654f\u611f\u64cd\u4f5c\u3002\n2. Canonical View\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa444: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c msg.sender.transfer(2000000000000000000) \u662f\u4e00\u4e2a\u4ee5\u592a\u5e01\u8f6c\u8d26\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKN\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa446: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u8868\u793a\u5bf9msg.sender\u8fdb\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u64cd\u4f5c\uff0c\u91d1\u989d\u4e3a2 ETH\u3002\n2. Canonical View: \u8be5\u64cd\u4f5c\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3aEMPTY\uff0c\u8fd9\u8868\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa448: Move_Forward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u6267\u884c\u4ee5\u592a\u5e01\u8f6c\u8d26\u7ed9 msg.sender, \u8fd9\u662f\u4e00\u4e2a\u654f\u611f\u64cd\u4f5c\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3a\u7a7a\uff0c\u8868\u660e\u8be5\u8282\u70b9\u7684\u6267\u884c\u610f\u56fe\u4e0d\u660e\u786e\u3002"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 6, "label": "Node 6\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 6\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: guess\u003cbr\u003e\u7c7b\u578b: NodeType.ENDIF\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa49: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u8282\u70b9\u662f\u4e00\u4e2a\u6761\u4ef6\u7ed3\u675f\u8282\u70b9\uff0c\u6ca1\u6709\u76f4\u63a5\u7684\u4e1a\u52a1\u64cd\u4f5c\u3002\u9700\u8981\u5411\u540e\u8ffd\u8e2a\u4ee5\u67e5\u770b\u5177\u4f53\u7684\u64cd\u4f5c\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3aEM\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa411: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u4ee3\u7801\u4e2d\u6267\u884c\u4e86 msg.sender.transfer(2000000000000000000)\uff0c\u8868\u793a\u5c06\u4e00\u5b9a\u6570\u91cf\u7684\u4ee5\u592a\u5e01\u8f6c\u79fb\u7ed9\u8c03\u7528\u8005\u3002\n2. Canonical View: \u003cbr\u003e\u003cbr\u003e\u6b65\u9aa415: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u662f\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\uff0c\u4f4d\u4e8e\u51fd\u6570guess\u7684\u7ed3\u675f\u90e8\u5206\uff0c\u8868\u793a\u51fd\u6570\u6267\u884c\u5b8c\u6bd5\u3002\n2. Canonical View: \u8be5\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3aEMPTY\uff0c\u8bf4\u660e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa420: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u64cd\u4f5c\u4e3amsg.sender.transfer(2000000000000000000)\uff0c\u8868\u793a\u5c06\u6307\u5b9a\u91d1\u989d\u8f6c\u8d26\u7ed9\u53d1\u9001\u8005\u3002\n2. Canonical View: \u8be5\u8282\u70b9\u7684\u7ed3\u6784\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa431: Jump_to_Function (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u8868\u793a\u666e\u901a\u64cd\u4f5c\uff0c\u8282\u70b96\u662f\u4e00\u4e2a\u7ed3\u675f\u6761\u4ef6\u8282\u70b9\uff0c\u6ca1\u6709\u5177\u4f53\u7684\u4e1a\u52a1\u903b\u8f91\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cIR\u6a21\u5f0f\u4e3aEMPTY\uff0c\u8868\u793a\u6b64\u8282\u70b9\u6ca1\u6709\u53ef\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa435: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u8868\u793a\u4e3a\u666e\u901a\u64cd\u4f5c\uff0c\u4f46\u5728\u5411\u540e\u8282\u70b9\u4e2d\u53d1\u73b0\u4e86\u8f6c\u8d26\u64cd\u4f5c\uff0c\u5373msg.sender.transfer(2000000000000000000)\uff0c\u8fd9\u53ef\u80fd\u4f1a\u6d89\u53ca\u5230\u91cd\u5165\u95ee\u9898\u3002\n2. C\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa447: Move_Backward (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u8868\u793a\u7684\u662f\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\uff0c\u53ef\u80fd\u662f\u51fd\u6570\u6267\u884c\u7684\u7ed3\u675f\u90e8\u5206\u3002\n2. Canonical View: \u5f53\u524d\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8fd9\u610f\u5473\u7740\u8be5\u8282\u70b9\u7684\u5177\u4f53\u903b\u8f91\u672a\u88ab\u6e05\u6670\u8bc6\u522b\uff0c\u4f46\u4e0e\u5176\u4ed6\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa449: Jump_to_Function (\u68c0\u7d22\u52300\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u662fguess\u51fd\u6570\u7684\u7ed3\u675f\u8282\u70b9\uff0c\u4e4b\u524d\u7684\u64cd\u4f5c\u662f\u5c062000 wei\u8f6c\u8d26\u7ed9msg.sender\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0cI"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 0, "title": "CFG", "to": 1}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 1, "title": "CFG", "to": 0}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 2, "title": "CFG", "to": 3}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 3, "title": "CFG", "to": 4}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 3, "title": "CFG", "to": 2}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 4, "title": "CFG", "to": 5}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 4, "title": "CFG", "to": 6}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 4, "title": "CFG", "to": 3}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 5, "title": "CFG", "to": 6}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 5, "title": "CFG", "to": 4}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 6, "title": "CFG", "to": 5}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 6, "title": "CFG", "to": 4}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"enabled": true, "barnesHut": {"gravitationalConstant": -8000, "centralGravity": 0.3, "springLength": 95, "springConstant": 0.04}}, "nodes": {"font": {"size": 12}}, "edges": {"arrows": {"to": {"enabled": true}}, "smooth": {"type": "continuous"}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <div style="position: fixed; top: 10px; right: 10px; background: white; 
+                    padding: 15px; border: 2px solid #333; border-radius: 5px; 
+                    font-family: Arial; z-index: 1000;">
+            <h3 style="margin-top: 0;">推理轨迹图例</h3>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #4ecdc4; border-radius: 50%;"></span>
+                已访问节点
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #ff6b6b; border-radius: 50%;"></span>
+                关键操作节点
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #e0e0e0; border-radius: 50%;"></span>
+                未访问节点
+            </div>
+            <hr>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 30px; height: 2px; 
+                             background: #95a5a6;"></span>
+                CFG边
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 30px; height: 2px; 
+                             background: #3498db; border-top: 2px dashed #3498db;"></span>
+                DFG边
+            </div>
+            <hr>
+            <div style="margin-top: 10px; padding: 10px; 
+                        background: #ffebee; 
+                        border-radius: 3px;">
+                <strong>审计结果:</strong><br>
+                ⚠️ 发现漏洞<br>
+                类型: Reentrancy<br>
+                严重程度: CRITICAL
+            </div>
+        </div>
+        </body>
+</html>

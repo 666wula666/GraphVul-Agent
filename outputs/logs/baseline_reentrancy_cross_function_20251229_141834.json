@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdrawBalance function allows a user to withdraw their balance and then call back into the contract, potentially allowing them to execute the transfer function before their balance is set to zero, leading to unauthorized transfers."
+      }
+    ]
+  }
+}

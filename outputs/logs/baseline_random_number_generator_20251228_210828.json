@@ -1,0 +1,27 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The random number generation relies on predictable values such as block.timestamp, block.number, and blockhash, which can be manipulated by miners, leading to weak randomness."
+      },
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "Using block.number and block.timestamp as part of the randomness generation makes the output predictable and susceptible to manipulation by miners."
+      },
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The use of salt initialized with block.timestamp can lead to predictable outcomes, especially if the contract is called multiple times in quick succession."
+      },
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The reliance on blockhash for randomness is insecure as it can only be used for the most recent block and can be influenced by miners."
+      }
+    ]
+  }
+}

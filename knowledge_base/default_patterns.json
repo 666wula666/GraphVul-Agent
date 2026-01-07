@@ -1,0 +1,132 @@
+[
+  {
+    "cve_id": "PATTERN-REENTRANCY-001",
+    "vulnerability_type": "Reentrancy",
+    "severity": "CRITICAL",
+    "description": "重入漏洞：在外部调用之前未更新状态变量",
+    "vulnerable_pattern": "\n典型模式：\n1. 读取状态变量（如余额）\n2. 执行外部调用（call.value, transfer, send）\n3. 更新状态变量\n\n正确顺序应该是：检查 -> 更新状态 -> 外部调用\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 使用Checks-Effects-Interactions模式\n2. 在外部调用之前更新所有状态变量\n3. 使用ReentrancyGuard修饰符\n4. 考虑使用pull-over-push模式\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:3|EDGES:CFG:2,DFG:1|PATTERNS:EXT_CALL,STATE_CHANGE"
+  },
+  {
+    "cve_id": "PATTERN-ACCESS-CONTROL-001",
+    "vulnerability_type": "Access Control",
+    "severity": "HIGH",
+    "description": "访问控制缺失：敏感函数缺少权限检查",
+    "vulnerable_pattern": "\n典型模式：\n1. 函数修改关键状态变量\n2. 缺少msg.sender检查\n3. 缺少onlyOwner等修饰符\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 添加require(msg.sender == owner)检查\n2. 使用OpenZeppelin的Ownable合约\n3. 实现基于角色的访问控制(RBAC)\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:2|EDGES:CFG:1|PATTERNS:STATE_CHANGE"
+  },
+  {
+    "cve_id": "PATTERN-ARITHMETIC-001",
+    "vulnerability_type": "Arithmetic Issues",
+    "severity": "HIGH",
+    "description": "算术漏洞：整数溢出或下溢",
+    "vulnerable_pattern": "\n典型模式：\n1. 使用 +, -, *, / 进行算术运算\n2. Solidity < 0.8.0 且未使用SafeMath\n3. 可能导致余额计算错误\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 升级到Solidity 0.8.0+（内置溢出检查）\n2. 使用OpenZeppelin的SafeMath库\n3. 添加显式的边界检查\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:2|EDGES:DFG:1|PATTERNS:STATE_CHANGE"
+  },
+  {
+    "cve_id": "PATTERN-UNCHECKED-CALL-001",
+    "vulnerability_type": "Unchecked Low-Level Calls",
+    "severity": "MEDIUM",
+    "description": "未检查的外部调用：call/send返回值未验证",
+    "vulnerable_pattern": "\n典型模式：\n1. 使用call.value或send\n2. 未检查返回值\n3. 假设调用总是成功\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 检查call/send的返回值\n2. 使用require验证成功\n3. 优先使用transfer（自动revert）\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|EDGES:CFG:1|PATTERNS:EXT_CALL"
+  },
+  {
+    "cve_id": "PATTERN-DOS-001",
+    "vulnerability_type": "Denial of Service",
+    "severity": "HIGH",
+    "description": "拒绝服务：无界循环或外部调用导致Gas耗尽",
+    "vulnerable_pattern": "\n典型模式：\n1. 遍历用户可控长度的数组\n2. 循环中进行外部调用\n3. 依赖外部合约的执行结果\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 避免在循环中进行外部调用\n2. 使用Pull模式代替Push模式\n3. 限制循环次数或使用分页\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:LOOP:1|EDGES:CFG:1|PATTERNS:EXT_CALL"
+  },
+  {
+    "cve_id": "PATTERN-BAD-RANDOMNESS-001",
+    "vulnerability_type": "Bad Randomness",
+    "severity": "MEDIUM",
+    "description": "不安全随机数：使用可预测的链上属性",
+    "vulnerable_pattern": "\n典型模式：\n1. 使用block.timestamp, block.difficulty, blockhash作为随机源\n2. 矿工可以操纵这些值\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 使用Chainlink VRF\n2. 使用Commit-Reveal方案\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:BLOCK_PROP"
+  },
+  {
+    "cve_id": "PATTERN-TIME-MANIPULATION-001",
+    "vulnerability_type": "Time Manipulation",
+    "severity": "MEDIUM",
+    "description": "时间戳依赖：关键逻辑依赖block.timestamp",
+    "vulnerable_pattern": "\n典型模式：\n1. 使用block.timestamp进行关键判断（如抽奖、解锁）\n2. 时间容忍度很小（<15秒）\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 避免使用block.timestamp进行关键逻辑判断\n2. 允许15-900秒的时间偏差\n3. 使用block.number代替（如果可能）\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:BLOCK_PROP"
+  },
+  {
+    "cve_id": "PATTERN-FRONT-RUNNING-001",
+    "vulnerability_type": "Front Running",
+    "severity": "HIGH",
+    "description": "抢跑：交易顺序依赖导致的不公平优势",
+    "vulnerable_pattern": "\n典型模式：\n1. 交易结果依赖于交易顺序\n2. 信息在Mempool中可见（如解谜答案、大额交易）\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 使用Commit-Reveal方案\n2. 限制Gas Price\n3. 使用批量拍卖机制\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:STATE_CHANGE"
+  },
+  {
+    "cve_id": "PATTERN-SHORT-ADDRESS-001",
+    "vulnerability_type": "Short Address Attack",
+    "severity": "LOW",
+    "description": "短地址攻击：地址参数缺少校验",
+    "vulnerable_pattern": "\n典型模式：\n1. 旧版Solidity\n2. 未校验msg.data.length\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 校验msg.data.length\n2. 使用OpenZeppelin的SafeERC20\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:PARAM_CHECK"
+  },
+  {
+    "cve_id": "PATTERN-DELEGATECALL-INJECTION-001",
+    "vulnerability_type": "Delegatecall Injection",
+    "severity": "CRITICAL",
+    "description": "委托调用注入：delegatecall目标可控",
+    "vulnerable_pattern": "\n典型模式：\n1. delegatecall(msg.data)\n2. 目标地址来自用户输入或未验证的存储\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 避免对用户输入的地址使用delegatecall\n2. 硬编码受信任的合约地址\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:DELEGATECALL"
+  },
+  {
+    "cve_id": "PATTERN-UNINIT-STORAGE-001",
+    "vulnerability_type": "Uninitialized Storage Pointer",
+    "severity": "HIGH",
+    "description": "未初始化存储指针：局部变量默认为storage引用",
+    "vulnerable_pattern": "\n典型模式：\n1. 声明struct/array局部变量但未初始化\n2. 默认为storage引用，指向slot 0\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 显式声明为memory\n2. 初始化变量\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:STORAGE_VAR"
+  },
+  {
+    "cve_id": "PATTERN-TOD-001",
+    "vulnerability_type": "Transaction Ordering Dependency",
+    "severity": "MEDIUM",
+    "description": "交易顺序依赖：结果受交易顺序影响",
+    "vulnerable_pattern": "\n典型模式：\n1. 更新价格/状态\n2. 基于状态的交易同时发生\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 限制滑点\n2. 使用Commit-Reveal\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:EXPRESSION:1|PATTERNS:STATE_CHANGE"
+  },
+  {
+    "cve_id": "PATTERN-GAS-LIMIT-001",
+    "vulnerability_type": "Gas Limit Issues",
+    "severity": "MEDIUM",
+    "description": "Gas限制：无界操作导致Gas耗尽",
+    "vulnerable_pattern": "\n典型模式：\n1. 循环次数过大\n2. 复杂计算\n            ",
+    "fix_suggestion": "\n修复建议：\n1. 优化循环\n2. 分批处理\n            ",
+    "wl_hash": "",
+    "structure_signature": "NODES:LOOP:1|PATTERNS:GAS_CONSUMPTION"
+  }
+]

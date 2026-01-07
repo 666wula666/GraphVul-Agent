@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for reentrancy attacks because it sends Ether to the caller before updating the user's balance. An attacker can exploit this by calling withdrawBalance again before the user's balance is set to zero."
+      }
+    ]
+  }
+}

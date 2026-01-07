@@ -1,0 +1,168 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 0, "label": "Node 0\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 0\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: airDrop\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa41: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u4e3aairDrop\u51fd\u6570\uff0c\u8868\u793a\u666e\u901a\u64cd\u4f5c\uff0c\u4f46\u7531\u4e8e\u5176\u540d\u79f0\u548c\u4e0a\u4e0b\u6587\u53ef\u80fd\u6d89\u53ca\u72b6\u6001\u53d8\u66f4\uff0c\u503c\u5f97\u8fdb\u4e00\u6b65\u68c0\u67e5\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u672a\u63d0"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 1, "label": "Node 1\ntokenBalance[msg.sender] += 20", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 1\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: airDrop\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: tokenBalance[msg.sender] += 20\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa44: Move_Backward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5bf9\u7528\u6237\u7684\u4ee3\u5e01\u4f59\u989d\u8fdb\u884c\u589e\u52a0\u64cd\u4f5c\uff0c\u6d89\u53ca\u5bf9tokenBalance\u7684\u72b6\u6001\u53d8\u66f4\u3002\n2. Canonical View: \u8be5\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u4f46\u5df2\u6807\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa46: Jump_to_Function (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u7684\u4e1a\u52a1\u8bed\u4e49\u662f\u5bf9\u7528\u6237\u7684token\u4f59\u989d\u8fdb\u884c\u589e\u52a0\u64cd\u4f5c\uff0c\u8be5\u64cd\u4f5c\u662f\u4e00\u4e2a\u654f\u611f\u7684\u72b6\u6001\u53d8\u66f4\u3002\n2. Canonical View: \u8be5\u64cd\u4f5c\u5c5e\u4e8e\u72b6\u6001\u66f4\u65b0\uff0c\u4f46\u7ed3\u6784\u7c7b\u578b\u6807\u8bb0\u4e3aUNKNOW"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 2, "label": "Node 2\nhasNoBalance()", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 2\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: airDrop\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: hasNoBalance()\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa42: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u7684\u4ee3\u7801 hasNoBalance() \u8868\u793a\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\uff0c\u4f46\u5728\u4e0a\u4e0b\u6587\u4e2d\uff0c\u5b83\u4e0e\u5408\u7ea6\u7684\u72b6\u6001\u53d8\u66f4\u548c\u5916\u90e8\u8c03\u7528\u6709\u5173\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNO"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 3, "label": "Node 3\nsupportsToken()", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 3\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: airDrop\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: supportsToken()\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa43: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u4e3a\u652f\u6301\u4ee3\u5e01\u7684\u51fd\u6570\u8c03\u7528 supportsToken()\uff0c\u4f46\u5b83\u5e76\u4e0d\u662f\u654f\u611f\u7684\u72b6\u6001\u53d8\u66f4\u64cd\u4f5c\uff0c\u800c\u662f\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aU\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa45: Move_Forward (\u68c0\u7d22\u52301\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u4ee3\u7801\u6267\u884c\u7684\u662f\u652f\u6301\u4ee4\u724c\u7684\u64cd\u4f5c (supportsToken())\uff0c\u8be5\u64cd\u4f5c\u88ab\u6807\u8bb0\u4e3a\u654f\u611f\u64cd\u4f5c\u3002\n2. Canonical View: \u8be5\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u660e\u6211"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 4, "label": "Node 4\nname = Nu Token", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 4\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: slitherConstructorConstantVariables\u003cbr\u003e\u7c7b\u578b: NodeType.OTHER_ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: name = Nu Token"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 5, "label": "Node 5\n", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 5\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: \u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa47: Move_Forward (\u68c0\u7d22\u52303\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u51fd\u6570supportsToken\u6ca1\u6709\u63d0\u4f9b\u660e\u786e\u7684\u4ee3\u7801\uff0c\u4f46\u5b83\u4f5c\u4e3a\u5165\u53e3\u70b9\u8868\u793a\u53ef\u80fd\u5b58\u5728\u654f\u611f\u64cd\u4f5c\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c\u8868\u660e\u5177\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa49: Move_Forward (\u68c0\u7d22\u52303\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u51fd\u6570\u0027supportsToken\u0027\u672a\u663e\u793a\u5177\u4f53\u64cd\u4f5c, \u4f46\u7531\u4e8e\u7b26\u53f7\u7ea6\u675f\u68c0\u67e5\u53d1\u73b0\u7f3a\u5c11\u8bbf\u95ee\u63a7\u5236, \u5b58\u5728\u9ad8\u98ce\u9669\u3002\n2. Canonical View: \u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN,"}, {"color": "#4ecdc4", "font": {"color": "#000000"}, "id": 6, "label": "Node 6\n(keccak256()(abi.encodePacked(Nu Token))...", "shape": "dot", "size": 30, "title": "\u003cb\u003e\u8282\u70b9 6\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.RETURN\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: (keccak256()(abi.encodePacked(Nu Token)))\u003cbr\u003e\u003cbr\u003e\u003cb\u003e\u63a8\u7406\u6b65\u9aa4:\u003c/b\u003e\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa48: Move_Backward (\u68c0\u7d22\u52303\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u7684\u4ee3\u7801\u4e3a (keccak256()(abi.encodePacked(Nu Token))\uff0c\u8fd9\u662f\u4e00\u4e2a\u666e\u901a\u64cd\u4f5c\uff0c\u4f46\u672a\u8868\u660e\u5176\u5b89\u5168\u6027\u3002\n2. Canonical View\u003cbr\u003e\u003cbr\u003e\u6b65\u9aa410: VERDICT (\u68c0\u7d22\u52303\u4e2a\u6848\u4f8b)\u003cbr\u003e\u003cbr\u003e  \u601d\u8003: \n1. Raw View: \u5f53\u524d\u8282\u70b9\u652f\u6301\u67d0\u4e2a\u4ee3\u5e01\uff0c\u4f46\u7531\u4e8e\u7f3a\u5c11\u6743\u9650\u68c0\u67e5\uff0c\u53ef\u80fd\u5bfc\u81f4\u672a\u7ecf\u6388\u6743\u7684\u8bbf\u95ee\u3002\u654f\u611f\u64cd\u4f5c\u524d\u7f3a\u4e4f\u5fc5\u8981\u7684\u8bbf\u95ee\u63a7\u5236\u3002\n2. Canonical View: \u5f53\u524d\u8282\u70b9\u7684\u7ed3\u6784\u7c7b\u578b\u4e3aUNKNOWN\uff0c"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 7, "label": "Node 7\n", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 7\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: "}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 8, "label": "Node 8\n! hasBeenCalled", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 8\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.IF\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: ! hasBeenCalled"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 9, "label": "Node 9\nhasBeenCalled = true", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 9\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: hasBeenCalled = true"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 10, "label": "Node 10\nModifierEntrancy(msg.sender).airDrop()", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 10\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: ModifierEntrancy(msg.sender).airDrop()"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 11, "label": "Node 11\n", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 11\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.ENDIF\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: "}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 12, "label": "Node 12\n(keccak256()(abi.encodePacked(Nu Token))...", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 12\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: supportsToken\u003cbr\u003e\u7c7b\u578b: NodeType.RETURN\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: (keccak256()(abi.encodePacked(Nu Token)))"}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 13, "label": "Node 13\n", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 13\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: call\u003cbr\u003e\u7c7b\u578b: NodeType.ENTRYPOINT\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: "}, {"color": "#e0e0e0", "font": {"color": "#000000"}, "id": 14, "label": "Node 14\nModifierEntrancy(token).airDrop()", "shape": "dot", "size": 20, "title": "\u003cb\u003e\u8282\u70b9 14\u003c/b\u003e\u003cbr\u003e\u51fd\u6570: call\u003cbr\u003e\u7c7b\u578b: NodeType.EXPRESSION\u003cbr\u003e\u003cbr\u003e\u4ee3\u7801: ModifierEntrancy(token).airDrop()"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 0, "title": "CFG", "to": 2}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 1, "title": "CFG", "to": 3}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 2, "title": "CFG", "to": 3}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 2, "title": "CFG", "to": 0}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 3, "title": "CFG", "to": 1}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 3, "title": "CFG", "to": 2}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 5, "title": "CFG", "to": 6}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 6, "title": "CFG", "to": 5}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 7, "title": "CFG", "to": 8}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 8, "title": "CFG", "to": 9}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 8, "title": "CFG", "to": 11}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 8, "title": "CFG", "to": 7}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 9, "title": "CFG", "to": 10}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 9, "title": "CFG", "to": 8}, {"arrows": "to", "color": "#3498db", "dashes": true, "from": 9, "title": "DFG\nhasBeenCalled", "to": 8}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 10, "title": "CFG", "to": 11}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 10, "title": "CFG", "to": 9}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 11, "title": "CFG", "to": 12}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 11, "title": "CFG", "to": 10}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 11, "title": "CFG", "to": 8}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 12, "title": "CFG", "to": 11}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 13, "title": "CFG", "to": 14}, {"arrows": "to", "color": "#95a5a6", "dashes": false, "from": 14, "title": "CFG", "to": 13}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"enabled": true, "barnesHut": {"gravitationalConstant": -8000, "centralGravity": 0.3, "springLength": 95, "springConstant": 0.04}}, "nodes": {"font": {"size": 12}}, "edges": {"arrows": {"to": {"enabled": true}}, "smooth": {"type": "continuous"}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <div style="position: fixed; top: 10px; right: 10px; background: white; 
+                    padding: 15px; border: 2px solid #333; border-radius: 5px; 
+                    font-family: Arial; z-index: 1000;">
+            <h3 style="margin-top: 0;">推理轨迹图例</h3>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #4ecdc4; border-radius: 50%;"></span>
+                已访问节点
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #ff6b6b; border-radius: 50%;"></span>
+                关键操作节点
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 20px; height: 20px; 
+                             background: #e0e0e0; border-radius: 50%;"></span>
+                未访问节点
+            </div>
+            <hr>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 30px; height: 2px; 
+                             background: #95a5a6;"></span>
+                CFG边
+            </div>
+            <div style="margin: 5px 0;">
+                <span style="display: inline-block; width: 30px; height: 2px; 
+                             background: #3498db; border-top: 2px dashed #3498db;"></span>
+                DFG边
+            </div>
+            <hr>
+            <div style="margin-top: 10px; padding: 10px; 
+                        background: #ffebee; 
+                        border-radius: 3px;">
+                <strong>审计结果:</strong><br>
+                ⚠️ 发现漏洞<br>
+                类型: ACCESS_CONTROL_MISSING<br>
+                严重程度: CRITICAL
+            </div>
+        </div>
+        </body>
+</html>

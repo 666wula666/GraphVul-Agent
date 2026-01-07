@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdraw function allows a user to call an external contract (msg.sender) before updating the user's credit balance. This can lead to a reentrancy attack, where the external contract can call withdraw again before the credit is deducted, allowing the attacker to withdraw more funds than they are entitled to."
+      }
+    ]
+  }
+}

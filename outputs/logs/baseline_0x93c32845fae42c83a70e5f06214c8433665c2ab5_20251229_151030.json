@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The Collect function allows for reentrancy attacks because it calls an external contract (msg.sender) before updating the state variable acc.balance. An attacker can exploit this by recursively calling Collect before the balance is updated, leading to potential loss of funds."
+      }
+    ]
+  }
+}

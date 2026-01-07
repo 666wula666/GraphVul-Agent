@@ -1,0 +1,37 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The contract uses block properties (block.coinbase, block.difficulty, block.number) to generate randomness, which can be manipulated by miners, leading to predictable outcomes."
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for external calls to transfer Ether (e.g., msg.sender.transfer) before updating the state, which can lead to reentrancy attacks."
+      },
+      {
+        "violation_type": "Gas Limit and Loops",
+        "severity": "Medium",
+        "description": "The use of a for loop in the getRefund and endRaffle functions could lead to gas limit issues if the number of tickets increases, potentially causing the transaction to fail."
+      },
+      {
+        "violation_type": "Integer Overflow/Underflow",
+        "severity": "Medium",
+        "description": "The contract does not use SafeMath for arithmetic operations, which could lead to integer overflow or underflow vulnerabilities."
+      },
+      {
+        "violation_type": "Access Control",
+        "severity": "Medium",
+        "description": "The togglePause and kill functions can be called by anyone if they know the feeAddress, which could lead to unauthorized access if the feeAddress is compromised."
+      },
+      {
+        "violation_type": "Uninitialized Storage Pointer",
+        "severity": "Low",
+        "description": "The gaps array is not initialized properly, which could lead to unexpected behavior if not handled correctly."
+      }
+    ]
+  }
+}

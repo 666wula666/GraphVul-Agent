@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The CashOut function allows for reentrancy attacks because it calls an external contract (msg.sender.call.value(_am)()) before updating the user's balance. An attacker can exploit this by recursively calling CashOut before the balance is updated, allowing them to withdraw more funds than they are entitled to."
+      }
+    ]
+  }
+}

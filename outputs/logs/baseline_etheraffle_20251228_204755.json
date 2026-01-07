@@ -1,0 +1,37 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The contract uses block properties (block.coinbase, block.difficulty, block.number) to generate randomness, which can be manipulated by miners, making the outcome predictable."
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for external calls to transfer Ether (e.g., msg.sender.transfer) before updating the state, which can lead to reentrancy attacks."
+      },
+      {
+        "violation_type": "Gas Limit and Loops",
+        "severity": "Medium",
+        "description": "The getRefund and endRaffle functions contain loops that iterate over totalTickets, which could exceed the gas limit if totalTickets is large."
+      },
+      {
+        "violation_type": "Integer Overflow/Underflow",
+        "severity": "Medium",
+        "description": "The contract does not use SafeMath for arithmetic operations, which could lead to integer overflow or underflow vulnerabilities."
+      },
+      {
+        "violation_type": "Access Control",
+        "severity": "Medium",
+        "description": "Functions like togglePause and kill can be called by anyone if they are not properly restricted, potentially allowing unauthorized users to pause the contract or destroy it."
+      },
+      {
+        "violation_type": "Improper Ether Handling",
+        "severity": "Medium",
+        "description": "The contract does not check for successful Ether transfers, which could lead to loss of funds if the transfer fails."
+      }
+    ]
+  }
+}

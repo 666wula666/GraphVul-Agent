@@ -1,0 +1,64 @@
+# GraphLog-Agent 配置文件
+
+# 模型配置
+model:
+  # OpenRouter API配置
+  api_key: ""
+  base_url: "https://llm.onerouter.pro/v1"
+  model_name: "gpt-4o"  # 可选：openai/gpt-4, google/gemini-pro等
+  temperature: 0.7
+  max_tokens: 2000
+  timeout: 60  # 请求超时时间（秒）
+
+# Slither配置
+slither:
+  solc_version: null  # null表示自动检测，也可以指定如"0.8.20"
+  optimization: true
+  optimization_runs: 200
+  disable_solc_warnings: false
+
+# Agent配置
+agent:
+  max_steps: 50  # 最大推理步数
+  k_hop: 3  # 子图提取的跳数
+  enable_retrieval: true  # 是否启用检索引擎
+  retrieval_top_k: 3  # 检索返回的最大案例数
+  enable_symbolic_constraints: true  # 是否启用确定性符号约束规则
+  enable_loop_detection: true  # 是否启用ReAct循环检测与干预机制
+
+evolution:
+  enable_evolution: false
+  pattern_path: "knowledge_base/evolution_patterns.json"
+
+# 知识库配置
+knowledge_base:
+  path: "knowledge_base/smartbugs_patterns.json"
+  auto_create: true  # 如果不存在则自动创建默认知识库
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  output_dir: "outputs/logs"
+  save_reasoning_trace: true  # 是否保存推理轨迹
+  trace_format: "json"  # json或txt
+
+# 可视化配置
+visualization:
+  enabled: true
+  output_dir: "outputs/visualizations"
+  format: "html"  # html或png
+  show_visited_nodes: true
+  highlight_vulnerable_nodes: true
+
+# 评估配置
+evaluation:
+  benchmark_dir: "evaluation/smartbugs-curated"
+  output_dir: "outputs/evaluation"
+  parallel_workers: 4  # 并发测试的进程数
+  timeout_per_contract: 300  # 每个合约的超时时间（秒）
+
+# 实验配置
+experiment:
+  seed: 42  # 随机种子
+  save_intermediate_results: true
+  verbose: true

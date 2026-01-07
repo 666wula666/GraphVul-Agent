@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdrawReward function allows a malicious user to call getFirstWithdrawalBonus again before the claimedBonus flag is set to true, enabling them to withdraw more rewards than intended."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The Collect function allows for reentrancy attacks because it calls an external contract (LogFile) before updating the user's balance. An attacker could exploit this by recursively calling Collect to withdraw more funds than they have."
+      }
+    ]
+  }
+}

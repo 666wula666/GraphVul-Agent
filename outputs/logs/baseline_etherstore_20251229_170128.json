@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract allows for a reentrancy attack because it calls an external contract (msg.sender.call.value(_weiToWithdraw)()) before updating the user's balance. This can allow an attacker to recursively call withdrawFunds and drain the contract's funds."
+      }
+    ]
+  }
+}

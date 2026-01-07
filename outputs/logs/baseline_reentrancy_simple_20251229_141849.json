@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdrawBalance function allows a user to withdraw their balance by calling an external contract. If the external contract calls back into withdrawBalance before the user's balance is set to zero, it can withdraw more funds than intended, leading to a reentrancy attack."
+      }
+    ]
+  }
+}

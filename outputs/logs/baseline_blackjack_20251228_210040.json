@@ -1,0 +1,22 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The use of block properties (block.number, block.timestamp, block.blockhash) for generating random numbers is predictable and can be manipulated by miners, leading to potential exploitation."
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The contract uses 'send' to transfer Ether, which can lead to reentrancy attacks if the recipient is a contract that calls back into the BlackJack contract before the state is updated."
+      },
+      {
+        "violation_type": "Out of Bounds",
+        "severity": "Medium",
+        "description": "The functions getPlayerCard and getHouseCard do not properly check the upper bound of the array, which can lead to out-of-bounds access and potential unexpected behavior."
+      }
+    ]
+  }
+}

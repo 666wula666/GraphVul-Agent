@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "BAD_RANDOMNESS",
+        "severity": "High",
+        "description": "The contract uses blockhash as a source of randomness, which can be manipulated by miners. This allows them to influence the outcome of the game, making it predictable and unfair."
+      }
+    ]
+  }
+}

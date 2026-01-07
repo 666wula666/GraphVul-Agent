@@ -1,0 +1,12 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The withdrawReward function allows for reentrancy attacks because it calls an external contract (recipient) before updating the claimedBonus state. An attacker can exploit this by recursively calling getFirstWithdrawalBonus before the claimedBonus is set to true."
+      }
+    ]
+  }
+}

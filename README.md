@@ -1,398 +1,241 @@
-# GraphLog-Agent: 基于图引导推理的智能合约漏洞检测框架
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-
-> **GraphLog-Agent** 是一个创新的智能合约安全审计工具，结合了**图引导推理**和**检索增强生成（RAG）**技术，通过类比历史漏洞模式来检测Solidity合约中的安全问题。
-
-## 🌟 核心特性
-
-### 1. **真实Slither集成**
-- 完全基于Slither API，无任何Mock实现
-- 构建双视图CPG（控制流图 + 数据流图）
-- 精确提取节点的IR操作和变量依赖关系
-
-### 2. **确定性代码规范化**
-- 基于SlithIR的作用域感知标识符替换
-- 保证同一变量在整个合约中映射到相同占位符
-- 处理继承、重载等复杂场景
-- **Drop Rate < 5%**（鲁棒性保证）
-
-### 3. **多漏洞类型检测**
-- ✅ **重入漏洞 (Reentrancy)**: 检测外部调用后的状态更新
-- ✅ **访问控制缺失 (Access Control)**: 检测敏感操作前的权限检查
-- ✅ **整数溢出/下溢 (Integer Overflow)**: 支持Solidity < 0.8.0和unchecked块检测
-- 🔄 **可扩展架构**: 通过 `prompts/vulnerability_patterns/` 轻松添加新模式
-
-### 4. **类比推理引擎**
-- Weisfeiler-Lehman图哈希算法
-- 精确哈希匹配 + 结构签名模糊匹配
-- 内置常见漏洞模式知识库
-- O(1)极速检索
-
-### 5. **ReAct推理循环**
-- Thought（推理） → Retrieve（检索） → Action（动作） → Observation（观察）
-- 支持多种图遍历动作（前向、后向、跳转到定义、跳转到使用、跳转到函数）
-- 动态Few-shot提示词生成
-- 完整的推理轨迹记录
-
-### 6. **可视化与可解释性**
-- 推理路径可视化（HTML/PNG）
-- 详细的证据链输出
-- JSON格式的推理轨迹日志
-
-## 📁 项目结构
-
-```
-GraphLog-Agent/
-├── configs/
-│   └── default.yaml              # 配置文件
-├── src/
-│   ├── core/
-│   │   ├── slither_parser.py     # Slither解析器（支持unchecked块检测）
-│   │   ├── canonicalizer.py      # 代码规范化器
-│   │   ├── retrieval_engine.py   # 检索引擎（类比推理核心）
-│   │   └── environment.py        # Gym-like图遍历环境
-│   ├── agent/
-│   │   ├── reasoning_engine.py   # ReAct推理引擎
-│   │   ├── prompts.py            # 动态提示词模板
-│   │   └── vulnerability_patterns.py  # 动态模式加载器
-│   └── utils/
-│       ├── logger.py             # 推理轨迹日志
-│       └── visualizer.py         # 可视化工具
-├── prompts/
-│   └── vulnerability_patterns/   # 漏洞检测模式库
-│       ├── README.md             # 模式库说明
-│       ├── reentrancy.md         # 重入漏洞模式
-│       ├── access_control.md     # 访问控制模式
-│       └── integer_overflow.md   # 整数溢出模式
-├── scripts/
-│   ├── test_all_vulnerabilities.sh  # 多漏洞类型测试
-│   ├── obfuscate_benchmarks.py   # 对抗数据集生成
-│   └── evaluate_all.py           # 批量评估流水线
-├── knowledge_base/
-│   └── default_patterns.json     # 默认漏洞模式库
-├── data/
-│   ├── example.sol               # 示例合约
-│   └── test_contracts/           # 测试合约集
-│       ├── reentrancy_vulnerable.sol
-│       ├── access_control_vulnerable.sol
-│       └── integer_overflow_vulnerable.sol
-├── benchmarks/                   # 测试数据集
-├── outputs/                      # 输出目录
-│   ├── logs/                     # 推理日志
-│   └── visualizations/           # 可视化结果
-├── main.py                       # 命令行入口
-├── requirements.txt              # 依赖清单
-└── README.md                     # 本文件
-```
-
-## 🚀 快速开始
-
-### 1. 安装依赖
-
-```bash
-# 克隆项目
-cd GraphLog-Agent
-
-# 创建虚拟环境（推荐）
-python3 -m venv venv
-source venv/bin/activate  # Linux/Mac
-# 或 venv\Scripts\activate  # Windows
-
-# 安装依赖
-pip install -r requirements.txt
-
-# 安装Solidity编译器（如果没有）
-# Mac:
-brew install solidity
-# Ubuntu:
-sudo add-apt-repository ppa:ethereum/ethereum
-sudo apt-get update
-sudo apt-get install solc
-```
-
-### 2. 配置API密钥
-
-编辑 `configs/default.yaml`，设置你的OpenRouter API密钥：
-
-```yaml
-model:
-  api_key: "your-api-key-here"
-  base_url: "https://openrouter.ai/api/v1"
-  model_name: "anthropic/claude-3.5-sonnet"
-```
-
-### 3. 运行示例
-
-```bash
-# 使用便捷脚本（推荐）
-./run.sh audit data/example.sol                    # 基本审计
-./run.sh audit-viz data/example.sol                # 审计+可视化
-
-# 或使用Python命令
-python main.py --contract data/example.sol
-python main.py --contract data/example.sol --visualize
-
-# 测试所有漏洞类型
-./scripts/test_all_vulnerabilities.sh
-```
-
-### 4. 测试结果展示
-
-系统已成功检测以下漏洞类型:
-
-| 漏洞类型 | 测试合约 | 检测结果 | 严重程度 |
-|---------|---------|---------|---------|
-| 重入漏洞 | `reentrancy_vulnerable.sol` | ✅ 检测成功 | CRITICAL |
-| 访问控制缺失 | `access_control_vulnerable.sol` | ✅ 检测成功 | CRITICAL |
-| 整数溢出 | `integer_overflow_vulnerable.sol` | ✅ 检测成功 | HIGH |
-
-**检测率**: 100% (3/3)
-
-每个检测结果包含:
-- 漏洞类型和严重程度
-- 详细的漏洞描述
-- 完整的证据链（节点ID + 代码片段）
-- 具体的修复建议
-
-## 📖 使用指南
-
-### 基本用法
-
-```python
-from src.core.slither_parser import SlitherParser
-from src.core.canonicalizer import CodeNormalizer
-from src.core.retrieval_engine import SubgraphRetriever
-from src.core.environment import GraphEnv
-from src.agent.reasoning_engine import ReActAgent
-
-# 1. 解析合约
-parser = SlitherParser("path/to/contract.sol")
-graph = parser.build_graph()
-
-# 2. 规范化代码
-normalizer = CodeNormalizer()
-graph = normalizer.normalize_graph(graph, parser.slither)
-
-# 3. 初始化检索引擎
-retriever = SubgraphRetriever("knowledge_base/default_patterns.json")
-
-# 4. 创建环境
-env = GraphEnv(graph, retriever, k_hop=3)
-
-# 5. 运行Agent
-agent = ReActAgent(env, config)
-result = agent.run()
-
-# 6. 查看结果
-print(result['verdict'])
-print(result['evidence'])
-```
-
-### 高级功能
-
-#### 添加自定义漏洞模式到知识库
-
-```python
-from src.core.retrieval_engine import SubgraphRetriever
-
-retriever = SubgraphRetriever()
-
-# 添加新的CVE案例
-cve_case = {
-    'cve_id': 'CVE-2023-XXXX',
-    'vulnerability_type': 'Custom Vulnerability',
-    'severity': 'HIGH',
-    'description': '漏洞描述',
-    'vulnerable_pattern': '漏洞模式说明',
-    'fix_suggestion': '修复建议',
-    'subgraph': vulnerable_subgraph  # NetworkX图对象
-}
-
-retriever.add_to_knowledge_base(cve_case)
-retriever.save_knowledge_base('knowledge_base/my_patterns.json')
-```
-
-#### 批量评估
-
-```bash
-# 评估整个数据集
-python scripts/evaluate_all.py \
-    --benchmark benchmarks/smartbugs \
-    --output outputs/evaluation \
-    --workers 4
-```
-
-#### 生成对抗数据集
-
-```bash
-# 生成混淆合约
-python scripts/obfuscate_benchmarks.py \
-    --input benchmarks/smartbugs \
-    --output benchmarks/adversarial \
-    --strategies rename,reorder,add_dummy
-```
-
-## 🔬 方法论
-
-### 双视图CPG构建
-
-GraphLog-Agent构建包含两种边的代码属性图：
-
-1. **CFG边（控制流图）**：表示代码的执行顺序
-   - `node.sons`: 前向边
-   - `node.fathers`: 后向边
-
-2. **DFG边（数据流图）**：表示变量的定义-使用关系
-   - 通过`variable_written`和`variable_read`推断
-   - 支持状态变量和局部变量
-
-### 类比推理流程
-
-```
-1. 观察当前节点
-   ↓
-2. 提取k-hop子图
-   ↓
-3. 规范化子图
-   ↓
-4. 计算WL哈希
-   ↓
-5. 检索相似案例
-   ↓
-6. 对比结构和模式
-   ↓
-7. 生成推理和动作
-   ↓
-8. 执行动作并更新状态
-   ↓
-9. 重复直到输出VERDICT
-```
-
-### ReAct推理模式
-
-每一步Agent输出：
-
-```
-THOUGHT: [推理过程]
-  1. 当前观察到了什么
-  2. 检索到的相似案例提示了什么
-  3. 需要进一步检查什么
-  4. 为什么选择这个动作
-
-ACTION: [Move_Forward | Move_Backward | Jump_to_Def | Jump_to_Usage | VERDICT]
-TARGET: [目标节点ID]
-VARIABLE: [变量名（如果是DFG动作）]
-```
-
-## 📊 评估指标
-
-GraphLog-Agent在以下指标上表现优异：
-
-- **Precision**: 检测到的漏洞中真正漏洞的比例
-- **Recall**: 所有真实漏洞中被检测到的比例
-- **F1-Score**: Precision和Recall的调和平均
-- **Drop Rate**: 代码混淆后检测失败的比例（< 5%）
-- **Reasoning Steps**: 平均推理步数
-- **Time Cost**: 平均检测时间
-
-## 🛠️ 开发指南
-
-### 运行测试
-
-```bash
-# 运行所有测试
-pytest tests/
-
-# 运行特定模块测试
-pytest tests/test_slither_parser.py
-
-# 生成覆盖率报告
-pytest --cov=src tests/
-```
-
-### 代码风格
-
-项目遵循PEP 8规范，使用以下工具：
-
-```bash
-# 格式化代码
-black src/
-
-# 检查代码风格
-flake8 src/
-
-# 类型检查
-mypy src/
-```
-
-## 📝 论文引用
-
-如果你在研究中使用了GraphLog-Agent，请引用：
-
-```bibtex
-@inproceedings{graphlog2025,
-  title={GraphLog-Agent: A Graph-Guided Reasoning Framework for Smart Contract Vulnerability Detection},
-  author={Your Name},
-  booktitle={Proceedings of AAAI/ACL/ICSE},
-  year={2025}
-}
-```
-
-## 🤝 贡献指南
-
-欢迎贡献！请遵循以下步骤：
-
-1. Fork本项目
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启Pull Request
-
-## 📄 许可证
-
-本项目采用MIT许可证 - 详见 [LICENSE](LICENSE) 文件
-
-## 🙏 致谢
-
-- [Slither](https://github.com/crytic/slither) - 强大的Solidity静态分析框架
-- [NetworkX](https://networkx.org/) - 图算法库
-- [OpenRouter](https://openrouter.ai/) - LLM API聚合服务
-
-## 📧 联系方式
-
-- 项目主页: [GitHub](https://github.com/your-username/GraphLog-Agent)
-- 问题反馈: [Issues](https://github.com/your-username/GraphLog-Agent/issues)
-- 邮箱: your.email@example.com
-
-## 📚 文档
-
-### 核心文档
-- [安装指南](docs/安装指南.md) - 环境配置和安装步骤
-- [快速参考](docs/快速参考.md) - 常用命令和API参考
-- [项目状态](docs/项目状态.md) - 当前进度和核心指标
-
-### 技术文档
-- [架构设计](docs/架构设计.md) - 系统架构和模块设计
-- [复杂场景处理方案](docs/复杂场景处理方案.md) - 从Prototype到SOTA的优化方案
-- [完成报告](docs/完成报告.md) - 项目完成情况和测试结果
-
-### 其他
-- [更新日志](docs/更新日志.md) - 版本更新记录
-- [文档说明](docs/文档说明.md) - 文档导航
-
-## 🗺️ 路线图
-
-- [x] 核心功能实现
-- [x] 基础知识库构建
-- [ ] ReAct推理引擎完善
-- [ ] 可视化工具开发
-- [ ] SmartBugs全量评估
-- [ ] 对抗数据集生成
-- [ ] Web界面开发
-- [ ] 多语言支持（Vyper, Rust等）
+<p align="center">
+  <img src="assets/logo.svg" width="120" alt="GraphLog-Agent Logo" />
+</p>
+
+<h1 align="center">GraphLog-Agent</h1>
+
+<p align="center">
+  基于代码属性图（CPG）的图引导推理智能合约审计原型（CFG/DFG + ReAct + 验证层）
+</p>
+
+<p align="center">
+  <img alt="python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" />
+  <img alt="solidity" src="https://img.shields.io/badge/Solidity-Smart%20Contracts-363636?logo=solidity&logoColor=white" />
+  <img alt="slither" src="https://img.shields.io/badge/Slither-Analyzer-111827" />
+  <img alt="openrouter" src="https://img.shields.io/badge/LLM-OpenRouter-111827" />
+  <img alt="cpg" src="https://img.shields.io/badge/CPG-CFG%2FDFG-0f766e" />
+</p>
+
+<p align="center">
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#核心创新点">创新点</a> ·
+  <a href="#评估与消融">评估</a> ·
+  <a href="#安全与密钥">密钥安全</a>
+</p>
 
 ---
 
-**⭐ 如果这个项目对你有帮助，请给我们一个Star！**
+GraphLog-Agent 是一个面向 Solidity 智能合约安全审计的研究/工程原型：用代码属性图（CPG）把“可疑行为”的结构化证据串起来，再让大模型（LLM）在图引导的上下文中做逐步推理，最终输出结构化漏洞报告与可复现的推理轨迹。
+
+- **定位**：LLM + 图结构（CFG/DFG）+ 约束验证的智能合约审计流水线
+- **目标**：降低误报/漏报，提升可解释性与可复现性
+
+| 模块 | 做什么 | 带来的收益 |
+|---|---|---|
+| 双视图 CPG（CFG/DFG） | 将控制流/数据流显式化、可遍历 | 定位证据更快、更可复现 |
+| ReAct 图遍历推理 | 以动作序列逐步收集证据 | 推理轨迹可审计、可回放 |
+| Global-Local Fusion | 合约骨架 + 关键路径融合 | 长上下文更稳、噪声更少 |
+| 约束验证层 | 确定性检查/二次确认 | 抑制纯 LLM 误报 |
+
+---
+
+## 目录
+
+- [核心创新点](#核心创新点)
+- [系统流程](#系统流程)
+- [快速开始](#快速开始)
+- [LLM 配置（可上传 GitHub 的安全做法）](#llm-配置可上传-github-的安全做法)
+- [配置优先级](#配置优先级)
+- [输出与结果格式](#输出与结果格式)
+- [评估与消融](#评估与消融)
+- [目录结构](#目录结构)
+- [安全与密钥](#安全与密钥)
+
+---
+
+## 核心创新点
+
+GraphLog-Agent 不是“把完整源码丢给 LLM”，而是把审计过程拆成可控、可复现的阶段，让 LLM 在更少噪声、更强结构约束的上下文里工作：
+
+1. **双视图 CPG（CFG + DFG）作为审计工作台**
+   - 用控制流/数据流提供可计算的上下文边界：变量流向、外部调用、权限入口、状态写入等行为更易被定位和追溯。
+
+2. **ReAct 风格的图遍历推理（Graph-Guided Reasoning）**
+   - LLM 不直接输出“最终结论”，而是通过一系列动作（跳转节点、检查数据流、检索案例、请求验证）逐步收集证据，形成推理轨迹（reasoning trace）。
+
+3. **Global-Local Fusion（全局-局部融合）的上下文构造**
+   - **Global**：保留合约全局骨架（状态变量、函数签名、结构信息）
+   - **Local**：展开 agent 访问/判为可疑的关键路径与函数体
+   - **Fusion**：合成语法结构可读的 skeleton，既保留上下文，又显著降低 token 噪声与成本
+
+4. **符号/确定性约束作为“验证层”（Verifier Layer）**
+   - 在 LLM 的语义判断之外，引入可执行的约束检查与验证代理，减少纯语言模型带来的不稳定误报。
+
+5. **可选检索增强（RAG / 类比推理）**
+   - 基于知识库检索相似漏洞子图/模式，为 LLM 提供“可迁移的历史证据”。
+
+---
+
+## 系统流程
+
+高层工作流（对应 `main.py` 入口）：
+
+1. **解析**：Slither 解析 Solidity → 构建 CPG（CFG/DFG）
+2. **探索**：ReAct Agent 在图上游走 → 收集证据并记录访问轨迹
+3. **融合**：根据访问轨迹生成 Contract Skeleton（Global-Local Fusion）
+4. **深度分析**：LLM 在 skeleton + 证据上下文中输出候选漏洞
+5. **验证与报告**：约束验证/二次确认 → 生成结构化报告 + 推理轨迹 + 可视化
+
+```mermaid
+flowchart TD
+  A[Solidity 合约] --> B[Slither 解析]
+  B --> C[构建 CPG: CFG/DFG]
+  C --> D[ReAct Agent 图上探索]
+  D --> E[证据轨迹 + 关键子图]
+  E --> F[Global-Local Fusion Skeleton]
+  F --> G[LLM 候选漏洞]
+  G --> H[约束验证层]
+  H --> I[结构化报告 + 可视化 + 推理轨迹]
+```
+
+---
+
+## 快速开始
+
+### 1) 安装依赖
+
+```bash
+pip install -r requirements.txt
+```
+
+依赖说明：
+
+- Python 3.10+
+- Slither（需要系统层依赖与 solc/solc-select，具体以你的环境为准）
+
+如果你用 `solc-select` 管理编译器版本：
+
+```bash
+pip install solc-select
+solc-select install 0.4.24 0.4.25 0.4.26 0.5.16 0.6.12 0.7.6 0.8.0
+```
+
+### 2) 运行单个合约
+
+```bash
+python main.py --contract data/example.sol
+```
+
+运行测试合约：
+
+```bash
+python main.py --contract data/test_contracts/complex_defi.sol
+```
+
+常用参数：
+
+- `--config configs/default.yaml`：指定配置
+- `--visualize`：生成可视化结果
+- `--verbose`：更详细日志
+- `--target-contract <Name>`：文件含多个合约时指定目标
+
+---
+
+## LLM 配置（可上传 GitHub 的安全做法）
+
+仓库不保存任何真实 API Key。默认配置文件中 `api_key` 固定为空字符串（见 `configs/default.yaml`），运行时请用环境变量注入：
+
+```bash
+export OPENROUTER_API_KEY="YOUR_KEY"
+export BASE_URL="https://llm.onerouter.pro/v1"
+export DEFAULT_MODEL_NAME="gpt-4o"
+```
+
+兼容变量名（如果你已有现成配置）：
+
+- `OPENAI_API_KEY`
+- `OPENAI_BASE_URL`
+- `MODEL_NAME`
+
+---
+
+## 配置优先级
+
+- `configs/default.yaml` 提供默认值（推荐把 `model.api_key` 留空）
+- 运行时用环境变量注入密钥：`OPENROUTER_API_KEY` / `OPENAI_API_KEY`
+- 当配置文件里对应字段为空/未设置时，会自动回退到环境变量
+
+---
+
+## 输出与结果格式
+
+输出目录（默认）：
+
+- `outputs/logs/`：审计报告与推理轨迹（JSON）
+- `outputs/visualizations/`：可视化文件（HTML/PNG，取决于配置）
+
+报告（JSON）通常包含：
+
+```json
+{
+  "contract": {"path": "data/example.sol", "name": "MyContract"},
+  "verdict": {"vulnerable": true, "severity": "high"},
+  "findings": [
+    {
+      "type": "reentrancy",
+      "summary": "External call before state update",
+      "evidence": {"nodes": [12, 19, 33], "functions": ["withdraw", "fallback"]},
+      "confidence": 0.82
+    }
+  ],
+  "reasoning_trace": [
+    {"step": 1, "action": "Step_Into", "observation": "enter withdraw()"},
+    {"step": 2, "action": "Follow_DFG", "observation": "value flows to external call"}
+  ]
+}
+```
+
+---
+
+## 评估与消融
+
+SmartBugs-Curated 相关脚本位于 `evaluation/`：
+
+```bash
+python evaluation/evaluate_smartbugs.py
+```
+
+对比基线（baseline_gpt）：
+
+```bash
+python evaluation/run_experiment.py
+```
+
+支持从命令行关闭关键组件做消融（见 `python main.py -h`）：
+
+- `--no-rag`：禁用检索增强
+- `--no-constraints`：禁用确定性约束验证层
+- `--no-loop-detection`：禁用 ReAct 循环检测与干预
+
+---
+
+## 目录结构
+
+```
+GraphLog-Agent/
+├── configs/                 # 配置文件
+├── src/
+│   ├── core/                # CPG、骨架生成、检索、符号约束等
+│   └── agent/               # 推理引擎（ReAct）
+├── evaluation/              # 评估脚本与数据集入口
+├── knowledge_base/          # 漏洞模式/案例库
+├── data/                    # 示例合约与测试合约
+└── main.py                  # 入口
+```
+
+---
+
+## 安全与密钥
+
+- `configs/default.yaml` 中 `model.api_key` 固定为空字符串
+- 所有 LLM 调用从环境变量读取 `OPENROUTER_API_KEY`（或兼容 `OPENAI_API_KEY`）

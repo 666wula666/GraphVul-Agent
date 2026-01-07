@@ -1,0 +1,27 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The WithdrawToHolder function allows an external call to an address that can potentially re-enter the contract before the state is updated, leading to a reentrancy attack."
+      },
+      {
+        "violation_type": "Ownership Management",
+        "severity": "Medium",
+        "description": "The changeOwner function allows setting a new owner without requiring confirmation from the current owner, which can lead to unauthorized ownership changes."
+      },
+      {
+        "violation_type": "Use of deprecated Solidity features",
+        "severity": "Low",
+        "description": "The use of 'call' with a hardcoded function signature and the use of 'sha3' is outdated and can lead to issues in newer versions of Solidity."
+      },
+      {
+        "violation_type": "Improper access control",
+        "severity": "Medium",
+        "description": "The owner variable is redefined in the Token and TokenBank contracts, which can lead to confusion and potential access control issues."
+      }
+    ]
+  }
+}

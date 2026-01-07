@@ -1,0 +1,455 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "type": "CEI_PATTERN_VIOLATION",
+    "severity": "CRITICAL",
+    "confidence": "HIGH",
+    "description": "外部调用后进行状态更新,违反CEI模式,存在重入风险",
+    "evidence": {
+      "external_call_node": 6,
+      "external_call_code": "TransferLog.AddMessage(msg.sender,msg.value,Deposit)",
+      "state_update_node": 5,
+      "state_update_code": "balances[msg.sender] += msg.value",
+      "violation_path": [
+        6,
+        5
+      ]
+    },
+    "fix_suggestion": "",
+    "cwe_id": "",
+    "all_vulnerabilities": [
+      {
+        "violation_type": "CEI_PATTERN_VIOLATION",
+        "severity": "CRITICAL",
+        "description": "外部调用后进行状态更新,违反CEI模式,存在重入风险",
+        "evidence": {
+          "external_call_node": 6,
+          "external_call_code": "TransferLog.AddMessage(msg.sender,msg.value,Deposit)",
+          "state_update_node": 5,
+          "state_update_code": "balances[msg.sender] += msg.value",
+          "violation_path": [
+            6,
+            5
+          ]
+        },
+        "structural_proof": "CFG路径: 节点6(EXTERNAL_CALL) → ... → 节点5(STATE_UPDATE)"
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "cwe_id": "CWE-841",
+        "description": "The CashOut function makes an external call to msg.sender before updating the user's balance. This allows an attacker to exploit the reentrancy vulnerability by calling CashOut multiple times before the balance is updated.",
+        "evidence": "Line 4: msg.sender.call.value(_am)()  // External call before state change\nLine 5: balances[msg.sender] -= _am;  // State change occurs after the external call.",
+        "location": {
+          "function": "CashOut",
+          "lines": [
+            4,
+            5
+          ],
+          "contract": "0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+        },
+        "source": "llm_candidate"
+      }
+    ]
+  },
+  "verification_tasks": [
+    {
+      "entry_node": 6,
+      "path": [
+        0,
+        2,
+        1,
+        2,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        5,
+        6
+      ],
+      "verification_target": "{\n\"suspected_vulnerability_type\": \"REENTRANCY_VULNERABILITY\",\n\"entry_function\": \"Deposit\",\n\"path_nodes\": [6, 5],\n\"related_constraints\": [\"CEI_PATTERN\"]\n}",
+      "reasoning_summary": "\"在Deposit函数中，外部调用TransferLog.AddMessage发生在状态更新之前，违反了CEI模式，这可能导致重入漏洞，值得进行形式化验证。\"\n```",
+      "constraint_type": "reentrancy.external_call_before_state_update",
+      "data_dependency": [
+        "MinDeposit",
+        "TransferLog",
+        "_lib",
+        "balances",
+        "msg.sender",
+        "msg.value"
+      ],
+      "task_score": 1.0
+    }
+  ],
+  "statistics": {
+    "total_steps": 11,
+    "api_calls": 12,
+    "total_tokens": 51476,
+    "duration_seconds": 26.562193155288696,
+    "nodes_visited": 7,
+    "coverage": 0.30434782608695654
+  },
+  "reasoning_trace": [
+    {
+      "step": 1,
+      "timestamp": 1766998794.1549351,
+      "node_id": 0,
+      "node_code": "",
+      "thought": "\n1. Raw View: 当前节点setLog的业务语义尚不明确，但可能涉及状态变更。\n2. Canonical View: 该节点的结构类型为UNKNOWN，这表明没有足够的信息来进行模式匹配。\n3. 符号约束检查: 由于没有具体的代码和结构，无法直接检查是否违反了CEI模式或访问控制约束。\n4. 检索结果对比: 由于当前节点的结构信息为空，无法与历史漏洞案例进行直接比较。\n5. 下一步策略: 由于此节点未提供足够的上下文信息，建议继续前进到下一个邻居节点onlyOwner()，以获取更多信息并检查可能的风险。\n",
+      "action_type": "Move_Forward",
+      "action_target": 2,
+      "action_variable": null,
+      "retrieved_cases": [
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-23",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-25",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-ERC20.sol-front_running-110",
+          "similarity": 0.8,
+          "type": "front_running"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "timestamp": 1766998796.1691499,
+      "node_id": 2,
+      "node_code": "onlyOwner()",
+      "thought": "\n1. Raw View: 当前节点的代码是 `onlyOwner()`，语义上是一个权限检查，确保仅合约拥有者能够执行后续操作。\n2. Canonical View: 该节点的结构类型为UNKNOWN，IR模式为空，无法提供进一步的拓扑信息。\n3. 符号约束检查: 由于此节点是权限检查，并且没有敏感操作的状态变更，暂时未发现违反访问控制的情况。\n4. 检索结果对比: 当前节点与历史漏洞案例在控制流和数据流上并无直接相似性，虽然存在相似的结构类型，但不构成相同的漏洞模式。\n5. 下一步策略: 由于此节点未发现问题，建议继续向前移动，查看后续节点 `TransferLog = Log(_lib)` 以获取更多上下文。\n",
+      "action_type": "Move_Forward",
+      "action_target": null,
+      "action_variable": null,
+      "retrieved_cases": [
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-23",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-25",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-ERC20.sol-front_running-110",
+          "similarity": 0.8,
+          "type": "front_running"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "timestamp": 1766998798.245499,
+      "node_id": 1,
+      "node_code": "TransferLog = Log(_lib)",
+      "thought": "\n1. Raw View: 当前代码 TransferLog = Log(_lib) 表示将 _lib 传递给 Log 函数，可能涉及状态的变更。\n2. Canonical View: 结构类型为 UNKNOWN，未明确表示状态更新的类型，可能需要进一步检查。\n3. 符号约束检查: 当前节点被标记为敏感操作 (状态变更)，但没有权限检查的上下文，需要追溯到函数入口。\n4. 检索结果对比: 发现历史案例中的相似性，特别是与算术运算相关的漏洞，虽然当前节点未涉及算术计算，但需要注意潜在的状态变更风险。\n5. 下一步策略: 使用 Move_Backward 跳转到 onlyOwner() 检查权限控制是否存在，确保不会违反访问控制约束。\n",
+      "action_type": "Move_Backward",
+      "action_target": 2,
+      "action_variable": null,
+      "retrieved_cases": [
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-23",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-25",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-ERC20.sol-front_running-110",
+          "similarity": 0.8,
+          "type": "front_running"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "timestamp": 1766998800.476182,
+      "node_id": 2,
+      "node_code": "onlyOwner()",
+      "thought": "\n1. Raw View: 当前节点代码为onlyOwner()，表示一个权限检查的操作，通常用于确保只有合约的所有者可以执行后续的敏感操作。\n2. Canonical View: 结构类型为UNKNOWN，未提供具体结构模式，说明当前节点的业务逻辑不明。\n3. 符号约束检查: 由于当前节点是权限检查，需确认后续敏感操作是否有权限控制。未见到明确的敏感操作节点，无法直接判断是否违反访问控制约束。\n4. 检索结果对比: 发现历史案例中的漏洞类型为算术运算和前置竞争，当前节点未涉及相关运算，但存在潜在的权限问题。\n5. 下一步策略: Move_Forward，查看下一个节点TransferLog，了解后续操作的业务逻辑和是否存在敏感操作。\n",
+      "action_type": "Move_Forward",
+      "action_target": null,
+      "action_variable": null,
+      "retrieved_cases": [
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-23",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-25",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-ERC20.sol-front_running-110",
+          "similarity": 0.8,
+          "type": "front_running"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "timestamp": 1766998802.652533,
+      "node_id": 1,
+      "node_code": "TransferLog = Log(_lib)",
+      "thought": "\n1. Raw View: 当前节点代码 TransferLog = Log(_lib) 的业务语义是进行普通的状态变更操作。\n2. Canonical View: 当前节点的结构类型为UNKNOWN，表明该操作的具体性质尚不明确，可能需要进一步分析。\n3. 符号约束检查: 根据Solidity版本0.4.26，需警惕整数溢出风险，但当前操作并未涉及算术运算。\n4. 检索结果对比: 当前节点与多个历史案例（如SB-tokensalechallenge.sol中的算术漏洞）在结构上存在相似性，但当前操作为状态更新且不涉及算术运算，因此不直接适用。\n5. 下一步策略: 由于当前节点涉及状态变更，建议向后检查是否有权限控制检查的存在，使用Move_Backward操作。\n",
+      "action_type": "Move_Backward",
+      "action_target": 2,
+      "action_variable": null,
+      "retrieved_cases": [
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-23",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-25",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-ERC20.sol-front_running-110",
+          "similarity": 0.8,
+          "type": "front_running"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "timestamp": 1766998805.154826,
+      "node_id": 2,
+      "node_code": "onlyOwner()",
+      "thought": "\n1. Raw View: 当前节点仅包含 `onlyOwner()` 的调用，表示对合约的拥有者进行权限检查。这是一个常见的权限控制操作。\n2. Canonical View: 该节点的结构类型为 UNKNOWN，无法进一步分析具体的拓扑结构。\n3. 符号约束检查: 当前节点没有敏感操作的标记，因此不违反访问控制约束。同时没有外部调用或状态更新的节点在此路径上。\n4. 检索结果对比: 虽然当前节点没有直接的状态变更和外部调用，但与历史漏洞案例相比，结构相似度较高，特别是在算术操作方面。当前没有显著的算术操作存在。\n5. 下一步策略: 由于此函数没有明显的风险，建议使用 `Jump_to_Function` 跳转到下一个高风险函数 `Deposit` 进行分析。\n",
+      "action_type": "Jump_to_Function",
+      "action_target": null,
+      "action_variable": null,
+      "retrieved_cases": [
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-23",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-tokensalechallenge.sol-arithmetic-25",
+          "similarity": 0.8,
+          "type": "arithmetic"
+        },
+        {
+          "cve_id": "SB-ERC20.sol-front_running-110",
+          "similarity": 0.8,
+          "type": "front_running"
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "timestamp": 1766998807.26548,
+      "node_id": 3,
+      "node_code": "",
+      "thought": "\n1. Raw View: 当前Deposit函数的业务语义尚未明确，但包含外部调用和状态变更的潜在风险。\n2. Canonical View: 节点的结构类型未知，IR模式为空，提示可能缺乏详细的控制流分析信息。\n3. 符号约束检查: 由于存在外部调用和状态变更，需要注意CEI模式和访问控制约束的潜在风险。\n4. 检索结果: 未找到相似的历史漏洞案例，表明当前代码的结构可能是独特的或不常见的。\n5. 下一步策略: Move_Forward到节点4，检查条件msg.value >= MinDeposit是否会影响后续的外部调用和状态变更。\n",
+      "action_type": "Move_Forward",
+      "action_target": 4,
+      "action_variable": null,
+      "retrieved_cases": []
+    },
+    {
+      "step": 8,
+      "timestamp": 1766998809.4861782,
+      "node_id": 4,
+      "node_code": "msg.value >= MinDeposit",
+      "thought": "\n1. Raw View: 当前代码执行检查条件 `msg.value >= MinDeposit`，用于判断存款金额是否满足最小存款要求。\n2. Canonical View: 该节点表示对状态变量 `MinDeposit` 的读取，并且结构类型为UNKNOWN，说明无法明确推断出具体的控制流或数据流。\n3. 符号约束检查: 此节点并不违反任何明显的符号约束，因其仅为条件判断，没有涉及到敏感操作。\n4. 检索结果对比: 未找到与当前节点结构相似的历史漏洞案例，表明当前路径未被标记为高风险。\n5. 下一步策略: 继续向前探索，查看 `msg.value` 是否用于状态更新或外部调用，这将影响后续的安全性。考虑到当前子图包含外部调用/转账，向前移动到下一个节点是合适的。\n",
+      "action_type": "Move_Forward",
+      "action_target": 5,
+      "action_variable": null,
+      "retrieved_cases": []
+    },
+    {
+      "step": 9,
+      "timestamp": 1766998811.415783,
+      "node_id": 5,
+      "node_code": "balances[msg.sender] += msg.value",
+      "thought": "\n1. Raw View: 当前代码执行了对用户余额的增加操作，这是一个普通的状态变更。\n2. Canonical View: 该操作被标记为状态变更，结构类型为UNKNOWN，表示其具体类型尚不明确。\n3. 符号约束检查: 由于该节点涉及到状态变更且是敏感操作，因此需要进一步检查该操作是否在外部调用之前，是否存在违反CEI模式的风险。\n4. 检索结果对比: 当前未发现相似的历史漏洞案例，但由于存在外部调用的可能性，仍需关注。\n5. 下一步策略: Move_Forward到TransferLog.AddMessage检查是否存在外部调用及其后续状态更新，以判断是否违反CEI约束。\n",
+      "action_type": "Move_Forward",
+      "action_target": 6,
+      "action_variable": null,
+      "retrieved_cases": []
+    },
+    {
+      "step": 10,
+      "timestamp": 1766998813.751225,
+      "node_id": 6,
+      "node_code": "TransferLog.AddMessage(msg.sender,msg.value,Deposit)",
+      "thought": "\n1. Raw View: 代码执行TransferLog.AddMessage(msg.sender, msg.value, Deposit)表示记录转账日志的操作。\n2. Canonical View: 结构类型为UNKNOWN，指示可能存在不明的执行路径或状态。\n3. 符号约束检查:\n- 当前节点为外部调用，需检查是否存在状态更新（如balances[msg.sender] += msg.value）在外部调用之前。\n- 向后查看发现有状态更新节点（节点5），因此必须确认这一顺序是否符合CEI模式。\n4. 检索结果对比: 当前子图未找到历史漏洞案例，表示此路径可能是新模式或未被识别的风险。\n5. 下一步策略: 需要Move_Backward查看状态更新在外部调用之前的详细信息，以确认是否违反CEI约束。\n",
+      "action_type": "Move_Backward",
+      "action_target": 5,
+      "action_variable": null,
+      "retrieved_cases": []
+    },
+    {
+      "step": 11,
+      "timestamp": 1766998815.842628,
+      "node_id": 5,
+      "node_code": "balances[msg.sender] += msg.value",
+      "thought": "\n1. Raw View: 当前代码执行了余额更新操作，即 balances[msg.sender] += msg.value，这表明用户的存款被增加。\n2. Canonical View: 结构类型为STATE_VAR_0，表示这是一个状态变量的更新操作。此操作涉及到msg.sender和msg.value两个变量。\n3. 符号约束检查: 发现了CEI模式的违规，外部调用后进行了状态更新，这违反了Checks-Effects-Interactions（CEI）模式，可能导致重入风险。\n4. 检索结果对比: 未找到相似的历史漏洞案例。\n5. 下一步策略: 需要进一步检查外部调用后的状态更新情况，以确认是否存在其他潜在风险。因此，建议使用Move_Forward查看状态更新后的日志记录。\n",
+      "action_type": "Move_Forward",
+      "action_target": 6,
+      "action_variable": null,
+      "retrieved_cases": []
+    },
+    {
+      "step": 12,
+      "timestamp": 1766998818.588425,
+      "node_id": 6,
+      "node_code": "TransferLog.AddMessage(msg.sender,msg.value,Deposit)",
+      "thought": "\n1. Raw View: 当前代码进行的是外部调用 TransferLog.AddMessage(msg.sender,msg.value,Deposit)，之后可能会有状态更新。\n2. Canonical View: 规范化结构显示为STATE_VAR_3.FUNC_5，这里标记为敏感操作（外部调用）。\n3. 符号约束检查: 已发现违反CEI模式的情况，即外部调用后进行状态更新，存在重入风险。\n4. 检索结果对比: 未找到相似的历史漏洞案例，表明该风险可能是独特的或未被广泛识别。\n5. 下一步策略: 由于已经发现了CEI模式的违反，应该通过VERDICT动作构建形式化验证任务。\n",
+      "action_type": "VERDICT",
+      "action_target": null,
+      "action_variable": null,
+      "retrieved_cases": []
+    }
+  ],
+  "graph_info": {
+    "total_nodes": 23,
+    "total_edges": 57
+  },
+  "config": {
+    "model": "gpt-4o-mini",
+    "max_steps": 50,
+    "k_hop": 3
+  },
+  "verification": {
+    "deterministic_violations": [
+      {
+        "violation_type": "CEI_PATTERN_VIOLATION",
+        "severity": "CRITICAL",
+        "description": "外部调用后进行状态更新,违反CEI模式,存在重入风险",
+        "evidence": {
+          "external_call_node": 6,
+          "external_call_code": "TransferLog.AddMessage(msg.sender,msg.value,Deposit)",
+          "state_update_node": 5,
+          "state_update_code": "balances[msg.sender] += msg.value",
+          "violation_path": [
+            6,
+            5
+          ]
+        },
+        "structural_proof": "CFG路径: 节点6(EXTERNAL_CALL) → ... → 节点5(STATE_UPDATE)"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "cwe_id": "CWE-841",
+        "description": "The CashOut function makes an external call to msg.sender before updating the user's balance. This allows an attacker to exploit the reentrancy vulnerability by calling CashOut multiple times before the balance is updated.",
+        "evidence": "Line 4: msg.sender.call.value(_am)()  // External call before state change\nLine 5: balances[msg.sender] -= _am;  // State change occurs after the external call.",
+        "exploit_scenario": "1. Attacker calls CashOut(100 ETH).\n2. The contract sends 100 ETH to the attacker (line 4).\n3. The attacker’s fallback function calls CashOut(100 ETH) again.\n4. The balance check passes (not yet updated).\n5. The contract sends another 100 ETH.\n6. Repeat until the contract is drained.\n7. Finally, the balance is updated (line 5).",
+        "impact": "An attacker can drain the entire contract balance. If the contract holds 1000 ETH and the attacker has 100 ETH balance, they can steal all 1000 ETH.",
+        "recommendation": "Follow the Checks-Effects-Interactions pattern:\n\nfunction CashOut(uint256 _am) public {\n    require(_am <= balances[msg.sender]);\n    balances[msg.sender] -= _am;  // State change before external call\n    msg.sender.call.value(_am)();\n}",
+        "location": {
+          "function": "CashOut",
+          "lines": [
+            4,
+            5
+          ],
+          "contract": "0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+        }
+      },
+      {
+        "violation_type": "Access Control",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "cwe_id": "CWE-284",
+        "description": "The setLog function uses tx.origin for access control instead of msg.sender. This can allow any contract to call setLog if it is called by the owner, leading to unauthorized changes to the TransferLog.",
+        "evidence": "Line 6: require(tx.origin == owner);  // Using tx.origin instead of msg.sender.",
+        "exploit_scenario": "1. An attacker deploys a contract that calls setLog() as the owner.\n2. The attacker can manipulate the TransferLog address without being the actual owner.\n3. This can lead to unauthorized logging of deposits and withdrawals.",
+        "impact": "An attacker can change the TransferLog address, potentially redirecting logs to a malicious contract, compromising the integrity of transaction records.",
+        "recommendation": "Replace tx.origin with msg.sender in the onlyOwner modifier:\n\nmodifier onlyOwner() {\n    require(msg.sender == owner);\n    _;\n}",
+        "location": {
+          "function": "setLog",
+          "lines": [
+            6,
+            8
+          ],
+          "contract": "0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+        }
+      },
+      {
+        "violation_type": "Arithmetic Issues",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "cwe_id": "CWE-190",
+        "description": "The Deposit function updates the user's balance without checking for overflow. If the balance is already at the maximum value for uint, adding msg.value could cause an overflow, leading to incorrect balance representation.",
+        "evidence": "Line 12: balances[msg.sender] += msg.value;  // Potential overflow if balances[msg.sender] is at max uint value.",
+        "exploit_scenario": "1. User's balance is at maximum uint value.\n2. User deposits 1 wei.\n3. The balance wraps around to zero due to overflow, allowing the user to withdraw more than they actually deposited.",
+        "impact": "An attacker could exploit this to manipulate their balance, potentially allowing them to withdraw more funds than they deposited.",
+        "recommendation": "Use SafeMath or Solidity 0.8+ to prevent overflow:\n\nbalances[msg.sender] = balances[msg.sender].add(msg.value);  // Using SafeMath",
+        "location": {
+          "function": "Deposit",
+          "lines": [
+            10,
+            12
+          ],
+          "contract": "0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+        }
+      }
+    ],
+    "all_violations": [
+      {
+        "violation_type": "CEI_PATTERN_VIOLATION",
+        "severity": "CRITICAL",
+        "description": "外部调用后进行状态更新,违反CEI模式,存在重入风险",
+        "evidence": {
+          "external_call_node": 6,
+          "external_call_code": "TransferLog.AddMessage(msg.sender,msg.value,Deposit)",
+          "state_update_node": 5,
+          "state_update_code": "balances[msg.sender] += msg.value",
+          "violation_path": [
+            6,
+            5
+          ]
+        },
+        "structural_proof": "CFG路径: 节点6(EXTERNAL_CALL) → ... → 节点5(STATE_UPDATE)"
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "cwe_id": "CWE-841",
+        "description": "The CashOut function makes an external call to msg.sender before updating the user's balance. This allows an attacker to exploit the reentrancy vulnerability by calling CashOut multiple times before the balance is updated.",
+        "evidence": "Line 4: msg.sender.call.value(_am)()  // External call before state change\nLine 5: balances[msg.sender] -= _am;  // State change occurs after the external call.",
+        "location": {
+          "function": "CashOut",
+          "lines": [
+            4,
+            5
+          ],
+          "contract": "0x7a8721a9d64c74da899424c1b52acbf58ddc9782"
+        },
+        "source": "llm_candidate"
+      }
+    ],
+    "total_violations": 2
+  },
+  "evolution": {
+    "enable_evolution": false,
+    "verification_budget": 11,
+    "verified_vulnerabilities": 1,
+    "average_verification_tasks_per_true_positive": 1.0
+  }
+}

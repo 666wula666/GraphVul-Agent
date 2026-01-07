@@ -1,0 +1,266 @@
+
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>审计报告 - 0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839_20251229_151656_summary</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    padding: 20px;
+                    background: #f5f5f5;
+                }
+                .header {
+                    background: #2c3e50;
+                    color: white;
+                    padding: 20px;
+                    border-radius: 5px;
+                    margin-bottom: 20px;
+                }
+                .section {
+                    background: white;
+                    padding: 20px;
+                    margin-bottom: 20px;
+                    border-radius: 5px;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                }
+                .verdict {
+                    padding: 15px;
+                    border-radius: 5px;
+                    margin: 10px 0;
+                }
+                .vulnerable {
+                    background: #ffebee;
+                    border-left: 4px solid #f44336;
+                }
+                .safe {
+                    background: #e8f5e9;
+                    border-left: 4px solid #4caf50;
+                }
+                .step {
+                    border-left: 3px solid #3498db;
+                    padding-left: 15px;
+                    margin: 10px 0;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+                th, td {
+                    padding: 10px;
+                    text-align: left;
+                    border-bottom: 1px solid #ddd;
+                }
+                th {
+                    background: #34495e;
+                    color: white;
+                }
+                .code {
+                    background: #f8f8f8;
+                    padding: 10px;
+                    border-radius: 3px;
+                    font-family: monospace;
+                    overflow-x: auto;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>智能合约安全审计报告</h1>
+                <p>生成时间: N/A</p>
+            </div>
+            
+            <div class="section">
+                <h2>审计结果</h2>
+                <div class="verdict vulnerable">
+                    <h3>⚠️ 发现漏洞</h3>
+                    <p><strong>漏洞类型:</strong> UNCHECKED_LOW_LEVEL_CALLS</p>
+                    <p><strong>严重程度:</strong> HIGH</p>
+                    <p><strong>描述:</strong> 检测到低级调用但未检查返回值,存在资金丢失风险</p>
+                    
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>统计信息</h2>
+                <table>
+                    <tr><th>指标</th><th>值</th></tr>
+                    <tr><td>总步数</td><td>26</td></tr>
+                    <tr><td>API调用次数</td><td>27</td></tr>
+                    <tr><td>Token使用量</td><td>119469</td></tr>
+                    <tr><td>耗时（秒）</td><td>60.10</td></tr>
+                    <tr><td>访问节点数</td><td>10</td></tr>
+                    <tr><td>覆盖率</td><td>19.23%</td></tr>
+                </table>
+            </div>
+            
+            <div class="section">
+                <h2>推理轨迹</h2>
+                
+                <div class="step">
+                    <h4>步骤 1</h4>
+                    <p><strong>节点:</strong> 0</p>
+                    <div class="code"></div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 2</h4>
+                    <p><strong>节点:</strong> 2</p>
+                    <div class="code">onlyOwner()</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 3</h4>
+                    <p><strong>节点:</strong> 1</p>
+                    <div class="code">newOwner = addr</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 4</h4>
+                    <p><strong>节点:</strong> 2</p>
+                    <div class="code">onlyOwner()</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 5</h4>
+                    <p><strong>节点:</strong> 1</p>
+                    <div class="code">newOwner = addr</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 6</h4>
+                    <p><strong>节点:</strong> 2</p>
+                    <div class="code">onlyOwner()</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 7</h4>
+                    <p><strong>节点:</strong> 1</p>
+                    <div class="code">newOwner = addr</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 8</h4>
+                    <p><strong>节点:</strong> 2</p>
+                    <div class="code">onlyOwner()</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 9</h4>
+                    <p><strong>节点:</strong> 1</p>
+                    <div class="code">newOwner = addr</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 10</h4>
+                    <p><strong>节点:</strong> 2</p>
+                    <div class="code">onlyOwner()</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 11</h4>
+                    <p><strong>节点:</strong> 1</p>
+                    <div class="code">newOwner = addr</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 12</h4>
+                    <p><strong>节点:</strong> 2</p>
+                    <div class="code">onlyOwner()</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 13</h4>
+                    <p><strong>节点:</strong> 1</p>
+                    <div class="code">newOwner = addr</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    <p><strong>检索到:</strong> 3 个相似案例</p>
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 14</h4>
+                    <p><strong>节点:</strong> 3</p>
+                    <div class="code"></div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 15</h4>
+                    <p><strong>节点:</strong> 4</p>
+                    <div class="code">msg.sender == newOwner</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 16</h4>
+                    <p><strong>节点:</strong> 5</p>
+                    <div class="code">owner = newOwner</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 17</h4>
+                    <p><strong>节点:</strong> 6</p>
+                    <div class="code"></div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 18</h4>
+                    <p><strong>节点:</strong> 5</p>
+                    <div class="code">owner = newOwner</div>
+                    <p><strong>动作:</strong> Move_Backward</p>
+                    
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 19</h4>
+                    <p><strong>节点:</strong> 4</p>
+                    <div class="code">msg.sender == newOwner</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    
+                </div>
+                
+                <div class="step">
+                    <h4>步骤 20</h4>
+                    <p><strong>节点:</strong> 5</p>
+                    <div class="code">owner = newOwner</div>
+                    <p><strong>动作:</strong> Move_Forward</p>
+                    
+                </div>
+                  <!-- 只显示前20步 -->
+                <p><em>... 共 27 步，仅显示前20步</em></p>
+            </div>
+        </body>
+        </html>
+        

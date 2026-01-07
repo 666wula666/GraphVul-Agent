@@ -1,0 +1,27 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The WithdrawToHolder function allows an external call to an address that can potentially re-enter the contract before the state is updated, leading to a reentrancy attack."
+      },
+      {
+        "violation_type": "Ownership Management",
+        "severity": "Medium",
+        "description": "The changeOwner function allows setting a new owner, but the confirmOwner function does not have any checks to ensure that the new owner is confirmed only once, which could lead to ownership being transferred without proper validation."
+      },
+      {
+        "violation_type": "Use of deprecated Solidity features",
+        "severity": "Low",
+        "description": "The use of 'call' with a hardcoded function signature and the use of 'sha3' is outdated and can lead to issues in newer versions of Solidity. It is recommended to use 'abi.encodeWithSignature' instead."
+      },
+      {
+        "violation_type": "Gas Limit and Block Size",
+        "severity": "Medium",
+        "description": "The use of 'call' for transferring Ether does not limit the gas forwarded, which can lead to issues if the recipient contract requires more gas than is available, potentially causing the transaction to fail."
+      }
+    ]
+  }
+}

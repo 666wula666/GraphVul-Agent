@@ -1,0 +1,17 @@
+{
+  "verdict": {
+    "vulnerable": true,
+    "all_vulnerabilities": [
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The functions LCOpenTimeout and byzantineCloseChannel allow external calls to transfer Ether and tokens before updating the state of the contract, which can lead to reentrancy attacks."
+      },
+      {
+        "violation_type": "Reentrancy",
+        "severity": "High",
+        "description": "The function LCOpenTimeout transfers Ether and tokens to an external address without proper checks, making it susceptible to reentrancy attacks."
+      }
+    ]
+  }
+}
